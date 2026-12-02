@@ -1253,6 +1253,7 @@ async function safeFragment(html,files=[],area="",item="") {
   draft.innerHTML=html;
   const linked=mediaReferences(draft.content);
   const peerLinks=new Map();
+  const courseLinks=new Map();
   draft.content.querySelectorAll("script,iframe,frame,object,embed,form,meta,link,base,svg foreignObject").forEach(n=>n.remove());
   const allowMedia=/^(image|audio|video)\//;
   const pending=[];
@@ -1274,6 +1275,14 @@ async function safeFragment(html,files=[],area="",item="") {
       const cm=isAnchor && /^\$@(SCORM|URL|PAGE)VIEWBYID\*(\d+)@\$$/.exec(path);
       const sectionLink=isAnchor && /^\$@COURSEVIEWBYID\*\d+@\$&section=(\d+)$/.exec(path);
       const targetSection=sectionLink && course.sectors.find(s=>s.number===Number(sectionLink[1]));
+      const targetActivity=cm && course.activities.get(cm[2])?.type===cm[1].toLowerCase() ? cm[2] : null;
+      if(edutecCatalog[activeSource]?.rotulosNaAba && (targetActivity || targetSection)) {
+        const id=targetActivity || "section:"+targetSection.id;
+        courseLinks.set(id,node.textContent.trim() || (targetActivity?course.activities.get(id).title:targetSection.title));
+        if(node.parentElement?.localName==="p" && node.parentElement.textContent.trim()===node.textContent.trim()) node.parentElement.remove();
+        else node.replaceWith(document.createTextNode(node.textContent));
+        continue;
+      }
       if(cm && course.activities.get(cm[2])?.type===cm[1].toLowerCase()) {
         node.href="#";node.dataset.courseActivity=cm[2];
       } else if(targetSection) {
@@ -1310,14 +1319,14 @@ async function safeFragment(html,files=[],area="",item="") {
     }
   }
   await Promise.all(pending);
-  return {html:draft.innerHTML,linked,peerLinks};
+  return {html:draft.innerHTML,linked,peerLinks,courseLinks};
 }
 const staticBridge=`document.addEventListener("click",e=>{const cm=e.target.closest("a[data-course-activity]");if(cm){e.preventDefault();parent.postMessage({viewer:"moodle-preview",activity:cm.dataset.courseActivity},"*");return;}const file=e.target.closest("a[data-attachment]");if(file){e.preventDefault();parent.postMessage({viewer:"moodle-preview",attachment:file.dataset.attachment},"*");return;}const a=e.target.closest("a[data-review-peer]");if(a){e.preventDefault();parent.postMessage({viewer:"moodle-preview",peer:a.dataset.reviewPeer},"*");}});const send=()=>parent.postMessage({viewer:"moodle-preview",height:Math.ceil(document.body.getBoundingClientRect().height)},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
 async function rich(parent,markup,format="1",files=[],area="",item="") {
   if(!parent.isConnected || !course || !String(markup || "").trim()) return;
   if(["2","4"].includes(format)) { parent.append(element("p",markup,"text")); return; }
   const current=course;
-  const {html,linked,peerLinks}=await safeFragment(markup,files,area,item);
+  const {html,linked,peerLinks,courseLinks}=await safeFragment(markup,files,area,item);
   if(!parent.isConnected) return;
   const frame=element("iframe");
   frame.title="Conteúdo da atividade";
@@ -1336,6 +1345,15 @@ async function rich(parent,markup,format="1",files=[],area="",item="") {
   parent.append(frame);
   frameSources.set(frame.contentWindow,frame);
   await loaded;
+  for(const [id,title] of courseLinks) {
+    const a=element("a",title,"action");
+    a.href=visitURL(id);
+    a.addEventListener("click",event=>{
+      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();show(id);
+    });
+    parent.append(a);
+  }
   for(const [id,title] of peerLinks) {
     const a=element("a",title,"action");
     a.href=courseReviewURL(id);
