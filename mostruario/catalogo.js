@@ -4,7 +4,7 @@ if(secretParam && /^[A-Za-z0-9_-]{43}$/.test(secretParam)){
   sessionStorage.setItem("edutecReviewKey",secretParam);
   history.replaceState(null,"",location.pathname+location.search);
 }
-function courseReviewURL(id){return location.pathname+"?ava="+encodeURIComponent(id);}
+function courseReviewURL(id){return location.pathname+"?edicao=jan27&ava="+encodeURIComponent(id);}
 async function openReview(id){
   if(!Object.hasOwn(edutecCatalog,id)) return;
   const encoded=sessionStorage.getItem("edutecReviewKey");
@@ -14,7 +14,7 @@ async function openReview(id){
   }
   const load=beginLoad("Abrindo a prévia de "+edutecCatalog[id].title+"…");
   try{
-    const response=await fetch("./mostruario/"+id+".bin",{signal:load.signal,cache:"no-cache"});
+    const response=await fetch("./mostruario/"+id+".bin?v=2",{signal:load.signal,cache:"no-cache"});
     if(!response.ok) throw Error("Não foi possível carregar este ambiente.");
     const sealed=new Uint8Array(await response.arrayBuffer());
     status('Conferindo o acesso da equipe…'); const raw=Uint8Array.from(atob(encoded.replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0));
