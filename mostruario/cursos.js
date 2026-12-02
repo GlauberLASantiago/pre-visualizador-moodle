@@ -6,7 +6,7 @@ const edutecCatalog = {
     "short": "EDUTEC-COMUNIDADE-2027"
   },
   "avaliacao": {
-    "edicao": "2027-01-r4",
+    "edicao": "2027-01-r5",
     "title": "Avaliação em processos de aprendizagem na Educação a Distância",
     "file": "Avaliacao_EaD_Janeiro_2027_V1.mbz",
     "short": "EDUTEC_576_1_1_1"
