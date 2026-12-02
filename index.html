@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; style-src 'unsafe-inline' data:; frame-src 'self' about: https://www.youtube-nocookie.com https://player.vimeo.com; img-src 'self' data: blob:; media-src data: blob: https:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'self' 'unsafe-inline' data:; style-src 'unsafe-inline' data:; frame-src 'self' about: https://www.youtube-nocookie.com https://player.vimeo.com; img-src 'self' data: blob:; media-src data: blob: https:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Pré-visualizador Moodle</title>
 <meta name="description" content="Abra backups do Moodle em .mbz ou .zip e confira tópicos, atividades e jogos SCORM no navegador, sem login.">
 <meta property="og:title" content="Pré-visualizador Moodle">
@@ -112,7 +112,7 @@
     aside{position:static;max-height:38vh}
     iframe.game{height:580px}
   }
-</style>
+#courseTabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}#courseTabs button[aria-current=true]{background:#155b58;color:white}#detail .panel textarea,#detail .panel select{max-width:100%}#detail form label{display:grid;margin:.75rem 0;gap:.3rem}#detail form input,#detail form textarea{max-width:100%} </style>
 </head>
 <body>
 <header class="top">
@@ -137,7 +137,7 @@
 <input type="file" id="draft" webkitdirectory multiple hidden>
 <main>
   <section class="welcome" id="welcome" aria-label="Abrir curso">
-    <div class="upload" id="dropzone">
+    <section style="padding:1.5rem;margin-bottom:1rem;background:white;border:1px solid #bdced6;border-radius:12px"><h2>Mostruário EduTec</h2><p>Ambientes de janeiro de 2027 para revisão da equipe.</p><nav id="reviewList" class="actions" style="margin-top:1rem" aria-label="Ambientes para revisão"></nav></section><div class="upload" id="dropzone">
       <h1>Abra um curso do Moodle</h1>
       <p>Escolha um backup do Moodle, uma pasta de rascunho ou um pacote SCORM para revisar o conteúdo.</p>
       <div class="actions">
@@ -147,14 +147,14 @@
     </div>
     <p class="hint">Você também pode arrastar um arquivo .mbz ou .zip para esta área. A leitura acontece neste navegador.</p>
   </section>
-  <div id="workspace" hidden>
+  <p id="catalogReturn" hidden style="margin:.75rem 3vw"><a href="./">Voltar ao mostruário</a></p><div id="workspace" hidden>
     <aside aria-label="Índice do curso">
       <div class="navhead"><strong>Índice do curso</strong><input id="search" type="search" placeholder="Buscar atividade ou tópico" aria-label="Buscar atividade ou tópico"></div>
       <nav id="nav"></nav>
     </aside>
     <section aria-labelledby="courseTitle">
       <div class="courseheading"><h1 id="courseTitle"></h1><p class="meta" id="courseMeta"></p></div>
-      <div id="detail"></div>
+      <nav id="courseTabs" aria-label="Abas do ambiente" hidden></nav><div id="detail"></div>
     </section>
   </div>
 </main>
@@ -995,9 +995,16 @@ async function presentInput(input,id) {
       (kind==="legacy" ? "Moodle 1.x · " : "")+name;
     if(course.sectors.length) openGroups.add(course.sectors[0].id);
     renderNav();
-    show("overview");
+    const tabs=$("courseTabs");
+    tabs.replaceChildren();tabs.hidden=false;
+    for(const section of course.sectors){
+      const tab=button(section.title,()=>show("section:"+section.id));
+      tab.dataset.section=section.id;tabs.append(tab);
+    }
+    show(course.sectors.length?"section:"+course.sectors[0].id:"overview");
     return;
   }
+  $("courseTabs").hidden=true;
   $("nav").replaceChildren();
   $("courseMeta").textContent=name;
   if(manifest) {
@@ -1210,7 +1217,10 @@ async function safeFragment(html,files=[],area="",item="") {
       const isMedia=(node.localName==="img" || node.localName==="video" || node.localName==="audio" ||
           node.localName==="source") && attr!=="href";
       const legacyName=course.legacyId ? legacyFilePath(path,course.legacyId) : "";
-      if(isAnchor && external(path) && !files.some(file=>file.path===legacyName)) {
+      const related=isAnchor && /^\/course\/view\.php\?name=/.test(path) ? Object.entries(edutecCatalog).find(([,v])=>v.short===new URL(path,location.origin).searchParams.get("name")) : null;
+      if(related) {
+        node.href="#";node.dataset.reviewPeer=related[0];
+      } else if(isAnchor && external(path) && !files.some(file=>file.path===legacyName)) {
         node.href=external(path);
         node.target="_blank";
         node.rel="noopener noreferrer";
@@ -1220,7 +1230,9 @@ async function safeFragment(html,files=[],area="",item="") {
         node.removeAttribute(attr);
         const embedded=/^@@PLUGINFILE@@\/(.*)$/i.exec(path);
         const name=embedded ? decodedPath(embedded[1].split(/[?#]/,1)[0]) : legacyName;
-        if(isMedia && name) {
+        if(isAnchor && name && files.some(f=>f.path===name)){
+          node.href="#";node.dataset.attachment=name;
+        } else if(isMedia && name) {
           const candidates=files.filter(row=>row.path===name && allowMedia.test(fileMime(row.filename,row.mime)));
           const file=candidates.find(row=>(!area || row.area===area) && (!item || row.item===item)) || candidates[0];
           if(file) pending.push((async()=>{
@@ -1234,7 +1246,7 @@ async function safeFragment(html,files=[],area="",item="") {
   await Promise.all(pending);
   return {html:draft.innerHTML,linked};
 }
-const staticBridge=`const send=()=>parent.postMessage({viewer:"moodle-preview",height:document.documentElement.scrollHeight},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
+const staticBridge=`document.addEventListener("click",e=>{const file=e.target.closest("a[data-attachment]");if(file){e.preventDefault();parent.postMessage({viewer:"moodle-preview",attachment:file.dataset.attachment},"*");return;}const a=e.target.closest("a[data-review-peer]");if(a){e.preventDefault();parent.postMessage({viewer:"moodle-preview",peer:a.dataset.reviewPeer},"*");}});const send=()=>parent.postMessage({viewer:"moodle-preview",height:document.documentElement.scrollHeight},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
 async function rich(parent,markup,format="1",files=[],area="",item="") {
   if(!parent.isConnected || !course || !String(markup || "").trim()) return;
   if(["2","4"].includes(format)) { parent.append(element("p",markup,"text")); return; }
@@ -1262,6 +1274,13 @@ window.addEventListener("message",event=>{
   const data=event.data;
   if(!data || data.viewer!=="moodle-preview") return;
   const frame=frameSources.get(event.source);
+  if(frame && typeof data.attachment==="string"){
+    const btn=[...$("detail").querySelectorAll(".filelist button")].find(b=>b.textContent===data.attachment.split("/").pop());
+    if(btn)btn.click();return;
+  }
+  if(frame && Object.hasOwn(edutecCatalog,data.peer) && sessionStorage.getItem("edutecReviewKey")){
+    location.assign(courseReviewURL(data.peer));return;
+  }
   if(frame && Number.isFinite(data.height)) {
     frame.style.height=Math.min(30000, Math.max(30,data.height))+"px";
   } else if(activePlayer && event.source===activePlayer.frame.contentWindow &&
@@ -1326,6 +1345,7 @@ async function show(id) {
   frameSources.clear();
   clearPreviewMedia();
   const section=course.sectors.find(s=>s.id===id.slice(8) && id.startsWith("section:"));
+  for(const tab of $("courseTabs").children)tab.setAttribute("aria-current",String(tab.dataset.section===(section?.id || course.activities.get(id)?.section)));
   if(section) openGroups.add(section.id);
   else if(course.activities.has(id)) openGroups.add(course.activities.get(id).section);
   for(const entry of $("nav").querySelectorAll("[data-target]")) {
@@ -1457,6 +1477,31 @@ async function previewActivity(panel,activity,data,files,current) {
       }
       break;
     }
+    case "data": {
+      const fields=[...data.querySelectorAll("fields > field")];
+      panel.append(element("h3","Experimente uma publicação"));
+      note(panel,"Demonstração local. O Moodle restaurado permite publicar para a turma e comentar. Esta prévia descarta os dados quando você sai da atividade.");
+      const form=element("form");const result=element("div");result.setAttribute("aria-live","polite");
+      for(const f of fields){
+        const label=element("label",direct(f,"name"));const type=direct(f,"type");
+        const input=element(type==="textarea"?"textarea":"input");input.name=direct(f,"name");input.required=direct(f,"required")==="1";
+        if(type==="file"||type==="picture")input.type="file";if(type==="picture")input.accept="image/*";if(type==="url")input.type="url";
+        label.append(input);form.append(label);
+      }
+      const submit=element("button","Pré-visualizar publicação");submit.type="submit";form.append(submit);
+      form.addEventListener("submit",e=>{e.preventDefault();result.replaceChildren();
+        const entry=new FormData(form);result.append(element("h3",entry.get("Título")||"Publicação"),element("p",entry.get("Componente")||""),element("p",entry.get("Relato")||""));
+        const preview=entry.get("Imagem");if(preview instanceof File && /^image\/(png|jpeg|webp)$/.test(preview.type)){const img=element("img");img.style.maxWidth="100%";img.alt="Imagem da sua produção";const u=URL.createObjectURL(preview);img.onload=()=>URL.revokeObjectURL(u);img.src=u;result.append(img);}
+        const comment=element("textarea");comment.setAttribute("aria-label","Comentário de teste");result.append(comment,button("Comentar na prévia",()=>{if(comment.value.trim()){result.append(element("p",comment.value.trim()));comment.value="";}}));
+      });panel.append(form,result);break;
+    }
+    case "feedback": {
+      note(panel,"Pesquisa de opinião. Na prévia, você pode experimentar o preenchimento. O envio anônimo acontece no Moodle.");
+      const items=[...data.querySelectorAll("items > item")].sort((a,b)=>Number(direct(a,"position"))-Number(direct(b,"position")));
+      for(const item of items){const type=direct(item,"typ"),name=plain(direct(item,"name"));if(type==="label"){const heading=plain(direct(item,"presentation"));if(heading)panel.append(element("h3",heading));continue;}
+        const label=element("label",name);const control=element(type==="multichoice"?"select":"textarea");if(type==="multichoice"){control.append(element("option","Selecione"));for(const t of direct(item,"presentation").replace(/^.*?>>>>>>?/,"").split("|"))control.append(element("option",plain(t).trim()));}
+        label.append(control);panel.append(label);} break;
+    }
     case "book":
       for(const chapter of data.querySelectorAll("chapters > chapter")) {
         const box=element("div",null,"subcard");
@@ -1575,6 +1620,7 @@ async function previewQuiz(panel,data,current) {
         const label=element("label");
         const input=element("input");
         input.type=multi?"checkbox":"radio"; input.name="quiz-slot-"+order;
+        input.dataset.feedback=plain(direct(answer,"feedback")||direct(q,"generalfeedback"));input.dataset.correct=String(Number(direct(answer,"fraction"))>0);
         const answerText=direct(answer,"answertext") || direct(answer,"answer_text") || direct(answer,"answer");
         if(/<(?:img|audio|video|a\s|object|iframe)\b/i.test(answerText)) {
           const display=element("div");
@@ -1587,6 +1633,10 @@ async function previewQuiz(panel,data,current) {
         }
         label.append(input,document.createTextNode(" "+plain(answerText)));
         field.append(label);
+      }
+      if(!multi) {
+        const feedback=element("p");feedback.setAttribute("aria-live","polite");
+        card.append(button("Conferir decisão na prévia",()=>{const a=field.querySelector("input:checked");feedback.textContent=a?((a.dataset.correct==="true"?"Decisão sustentada. ":"Reexamine a decisão. ")+a.dataset.feedback):"Selecione uma alternativa.";}),feedback);
       }
     } else if(["shortanswer","numerical","essay"].includes(type)) {
       const input=element(type==="essay"?"textarea":"input");
@@ -1827,6 +1877,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/exportador.js?v=download"></script>
+<script src="./mostruario/cursos.js"></script><script src="./mostruario/catalogo.js"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
