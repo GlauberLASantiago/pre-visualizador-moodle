@@ -118,6 +118,21 @@
 #courseTabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}#courseTabs button[aria-current=true]{background:#155b58;color:white}#detail .panel textarea,#detail .panel select{max-width:100%}#detail form label{display:grid;margin:.75rem 0;gap:.3rem}#detail form input,#detail form textarea{max-width:100%} 
 #courseBlocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.65rem;margin:0 0 1rem}#courseBlocks[hidden]{display:none}
 .course-block{border-left:4px solid #36786b;background:#eef5f1;padding:.8rem 1.1rem;border-radius:6px}.course-block h2{font-size:1.03rem;margin:0 0 .35rem}.course-block p,.course-block li,.course-block output{font-size:.94rem}.course-block ul{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;list-style:none;padding:0}.course-block output{font-weight:600}
+#workspace.edutec-oferta{font-family:Arial,Helvetica,sans-serif}#workspace.edutec-oferta .courseheading{border-bottom:3px solid #21749a;padding-bottom:.8rem}
+#workspace.edutec-oferta #courseTabs{border-bottom:1px solid #cbd6de;gap:0}#workspace.edutec-oferta #courseTabs button{border:1px solid transparent;border-radius:5px 5px 0 0;background:white;color:#314452}#workspace.edutec-oferta #courseTabs button[aria-current=true]{border-color:#becad2;border-bottom-color:white;color:#963d00;font-weight:bold}
+#workspace.edutec-oferta .course-block{border-left-color:#d35400;background:#fff6ed}
+@media(max-width:999px){
+  #workspace.edutec-oferta>section{display:flex;flex-direction:column;min-width:0}
+  #workspace.edutec-oferta #courseTabs{margin-top:.8rem}
+  #workspace.edutec-oferta #courseBlocks{order:1;margin:1rem 0 0}
+}
+@media(min-width:1000px){
+  #workspace.edutec-oferta>section{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,19%);gap:0 1rem;align-items:start}
+  #workspace.edutec-oferta .courseheading{grid-column:1 / -1}
+  #workspace.edutec-oferta #courseTabs{grid-column:1;grid-row:2;margin-top:1rem}
+  #workspace.edutec-oferta #detail{grid-column:1;grid-row:3;min-width:0}
+  #workspace.edutec-oferta #courseBlocks{grid-column:2;grid-row:2 / span 2;margin-top:1rem;grid-template-columns:minmax(0,1fr)}
+}
 .feedback-preview{max-width:52rem}.feedback-preview h3{margin:1.5rem 0 .8rem;color:#84431f}
 .feedback-preview fieldset{min-width:0;margin:1.1rem 0;padding:.65rem 1rem;border:1px solid var(--line);border-radius:.4rem}
 .feedback-preview legend{font-weight:600;max-width:100%}#detail .feedback-preview fieldset label{display:flex;align-items:baseline;gap:.55rem;margin:.25rem 0}
@@ -147,7 +162,7 @@
 <input type="file" id="draft" webkitdirectory multiple hidden>
 <main>
   <section class="welcome" id="welcome" aria-label="Abrir curso">
-    <section style="padding:1.5rem;margin-bottom:1rem;background:white;border:1px solid #bdced6;border-radius:12px"><h2>Mostruário EduTec</h2><p>Ambientes de janeiro de 2027 para revisão da equipe.</p><nav id="reviewList" class="actions" style="margin-top:1rem" aria-label="Ambientes para revisão"></nav></section><div class="upload" id="dropzone">
+    <section style="padding:1.5rem;margin-bottom:1rem;background:white;border:1px solid #bdced6;border-radius:12px"><h2>Mostruário EduTec</h2><p>Ambientes de janeiro de 2027 para revisão da equipe.</p><p><a href="./mostruario/planejamento.html">Planejamento e checklist da equipe</a></p><nav id="reviewList" class="actions" style="margin-top:1rem" aria-label="Ambientes para revisão"></nav></section><div class="upload" id="dropzone">
       <h1>Abra um curso do Moodle</h1>
       <p>Escolha um backup do Moodle, uma pasta de rascunho ou um pacote SCORM para revisar o conteúdo.</p>
       <div class="actions">
@@ -157,7 +172,7 @@
     </div>
     <p class="hint">Você também pode arrastar um arquivo .mbz ou .zip para esta área. A leitura acontece neste navegador.</p>
   </section>
-  <p id="catalogReturn" hidden style="margin:.75rem 3vw"><a href="./">Voltar ao mostruário</a> &nbsp; · &nbsp; <a id="catalogDownload">Baixar este AVA (.mbz)</a></p><div id="workspace" hidden>
+  <p id="catalogReturn" hidden style="margin:.75rem 3vw"><a href="./">Voltar ao mostruário</a> &nbsp; · &nbsp; <a href="./mostruario/planejamento.html">Planejamento e checklist</a> &nbsp; · &nbsp; <a id="catalogDownload">Baixar este AVA (.mbz)</a></p><div id="workspace" hidden>
     <aside aria-label="Índice do curso">
       <button type="button" id="indexToggle" aria-controls="indexBody" aria-expanded="false">Índice do curso</button><div id="indexBody">
       <div class="navhead"><strong>Índice do curso</strong><input id="search" type="search" placeholder="Buscar atividade ou tópico" aria-label="Buscar atividade ou tópico"></div>
@@ -1002,6 +1017,7 @@ async function presentInput(input,id) {
   $("search").value="";
   $("welcome").hidden=true;
   $("workspace").hidden=false;
+  $("workspace").classList.toggle("edutec-oferta",Boolean(course && ["Avaliação em processos de aprendizagem na Educação a Distância","Comunidade EduTec"].includes(course.title)));
   $("workspace").toggleAttribute("data-package",!course);
   $("topActions").hidden=false;
   $("exportActions").hidden=!course;
@@ -1021,7 +1037,7 @@ async function presentInput(input,id) {
       const tab=button(section.title,()=>show("section:"+section.id));
       tab.dataset.section=section.id;tabs.append(tab);
     }
-    show(course.sectors.length?"section:"+course.sectors[0].id:"overview");
+    await show(course.sectors.length?"section:"+course.sectors[0].id:"overview");
     return;
   }
   $("courseBlocks").replaceChildren();$("courseBlocks").hidden=true;
@@ -1239,7 +1255,10 @@ async function safeFragment(html,files=[],area="",item="") {
           node.localName==="source") && attr!=="href";
       const legacyName=course.legacyId ? legacyFilePath(path,course.legacyId) : "";
       const related=isAnchor && /^\/course\/view\.php\?name=/.test(path) ? Object.entries(edutecCatalog).find(([,v])=>v.short===new URL(path,location.origin).searchParams.get("name")) : null;
-      if(related) {
+      const cm=isAnchor && /^\$@(SCORM|URL)VIEWBYID\*(\d+)@\$$/.exec(path);
+      if(cm && course.activities.get(cm[2])?.type===cm[1].toLowerCase()) {
+        node.href="#";node.dataset.courseActivity=cm[2];
+      } else if(related) {
         node.href="#";node.dataset.reviewPeer=related[0];
       } else if(isAnchor && external(path) && !files.some(file=>file.path===legacyName)) {
         node.href=external(path);
@@ -1267,7 +1286,7 @@ async function safeFragment(html,files=[],area="",item="") {
   await Promise.all(pending);
   return {html:draft.innerHTML,linked};
 }
-const staticBridge=`document.addEventListener("click",e=>{const file=e.target.closest("a[data-attachment]");if(file){e.preventDefault();parent.postMessage({viewer:"moodle-preview",attachment:file.dataset.attachment},"*");return;}const a=e.target.closest("a[data-review-peer]");if(a){e.preventDefault();parent.postMessage({viewer:"moodle-preview",peer:a.dataset.reviewPeer},"*");}});const send=()=>parent.postMessage({viewer:"moodle-preview",height:Math.ceil(document.body.getBoundingClientRect().height)},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
+const staticBridge=`document.addEventListener("click",e=>{const cm=e.target.closest("a[data-course-activity]");if(cm){e.preventDefault();parent.postMessage({viewer:"moodle-preview",activity:cm.dataset.courseActivity},"*");return;}const file=e.target.closest("a[data-attachment]");if(file){e.preventDefault();parent.postMessage({viewer:"moodle-preview",attachment:file.dataset.attachment},"*");return;}const a=e.target.closest("a[data-review-peer]");if(a){e.preventDefault();parent.postMessage({viewer:"moodle-preview",peer:a.dataset.reviewPeer},"*");}});const send=()=>parent.postMessage({viewer:"moodle-preview",height:Math.ceil(document.body.getBoundingClientRect().height)},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
 async function rich(parent,markup,format="1",files=[],area="",item="") {
   if(!parent.isConnected || !course || !String(markup || "").trim()) return;
   if(["2","4"].includes(format)) { parent.append(element("p",markup,"text")); return; }
@@ -1287,14 +1306,17 @@ async function rich(parent,markup,format="1",files=[],area="",item="") {
     '<style>body{margin:0;color:#172b3a;font:16px/1.55 "Segoe UI",sans-serif;overflow-wrap:anywhere}'+
     'img,video,table{max-width:100%} pre{white-space:pre-wrap} a{color:#09645e}</style></head>'+
     '<body><div>'+html+'</div><scr'+'ipt nonce="'+nonce+'">'+staticBridge+'</scr'+'ipt></body></html>';
+  const loaded=new Promise(resolve=>frame.addEventListener("load",resolve,{once:true}));
   parent.append(frame);
   frameSources.set(frame.contentWindow,frame);
+  await loaded;
   await showLinkedMedia(parent,linked,files,current,area,item);
 }
 window.addEventListener("message",event=>{
   const data=event.data;
   if(!data || data.viewer!=="moodle-preview") return;
   const frame=frameSources.get(event.source);
+  if(frame && typeof data.activity==="string" && course?.activities.has(data.activity)){show(data.activity);return;}
   if(frame && typeof data.attachment==="string"){
     const btn=[...$("detail").querySelectorAll(".filelist button")].find(b=>b.textContent===data.attachment.split("/").pop());
     if(btn)btn.click();return;
@@ -1922,11 +1944,11 @@ function scormAssets(data,files,current) {
 function configurePlayer(panel,data,files,current) {
   const scos=[...data.querySelectorAll("scoes > sco")].filter(sco=>direct(sco,"launch"));
   const asset=scormAssets(data,files,current);
-  numberLine(panel,"Nota máxima",direct(data,"maxgrade"));
+  if(Number(direct(data,"maxgrade"))>0) numberLine(panel,"Nota máxima",direct(data,"maxgrade"));
   if(!asset) { note(panel,"O conteúdo SCORM não está incluído no backup."); return; }
   const launches=scos.map(sco=>({path:direct(sco,"launch"),title:direct(sco,"title")}));
   const initial=direct(scos.find(sco=>recordId(sco)===direct(data,"launch")),"launch");
-  mountPlayer(panel,asset,launches,direct(data,"maxgrade"),initial);
+  mountPlayer(panel,asset,launches,Number(direct(data,"maxgrade"))>0 ? direct(data,"maxgrade") : "",initial);
 }
 function mountPlayer(panel,asset,launches,maximum="",initial="") {
   const controls=element("div",null,"actions");
@@ -1996,6 +2018,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=2"></script><script src="./mostruario/catalogo.js?v=5"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=3"></script><script src="./mostruario/catalogo.js?v=6"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
