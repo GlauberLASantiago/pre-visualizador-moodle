@@ -147,7 +147,7 @@
     </div>
     <p class="hint">Você também pode arrastar um arquivo .mbz ou .zip para esta área. A leitura acontece neste navegador.</p>
   </section>
-  <p id="catalogReturn" hidden style="margin:.75rem 3vw"><a href="./">Voltar ao mostruário</a></p><div id="workspace" hidden>
+  <p id="catalogReturn" hidden style="margin:.75rem 3vw"><a href="./">Voltar ao mostruário</a> &nbsp; · &nbsp; <a id="catalogDownload">Baixar este AVA (.mbz)</a></p><div id="workspace" hidden>
     <aside aria-label="Índice do curso">
       <div class="navhead"><strong>Índice do curso</strong><input id="search" type="search" placeholder="Buscar atividade ou tópico" aria-label="Buscar atividade ou tópico"></div>
       <nav id="nav"></nav>
@@ -971,6 +971,7 @@ async function openSelection(selection,isDraft) {
 async function presentInput(input,id) {
   if(id!==loadGeneration) return;
   const {kind,archive,name}=input;
+  $("catalogReturn").hidden=true;
   const next=kind==="course" ? await readCourse(archive,name) : kind==="legacy" ? await readLegacyCourse(archive,name) : null;
   const manifest=kind==="scorm" ? await archive.xml("imsmanifest.xml",true) : null;
   if(id!==loadGeneration) return;
@@ -1877,6 +1878,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./mostruario/cursos.js"></script><script src="./mostruario/catalogo.js?v=2"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./mostruario/cursos.js"></script><script src="./mostruario/catalogo.js?v=3"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
