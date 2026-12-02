@@ -140,6 +140,7 @@
 .feedback-preview fieldset{min-width:0;margin:1.1rem 0;padding:.65rem 1rem;border:1px solid var(--line);border-radius:.4rem}
 .feedback-preview legend{font-weight:600;max-width:100%}#detail .feedback-preview fieldset label{display:flex;align-items:baseline;gap:.55rem;margin:.25rem 0}
 .feedback-preview textarea{width:100%;box-sizing:border-box}.feedback-preview .inline-choices{display:flex;flex-wrap:wrap;gap:.65rem}
+#reviewList{display:grid;gap:1.1rem}#reviewList .review-community{display:block;background:#165965;color:white;padding:.85rem 1rem;border-radius:8px;font-weight:700}#reviewList section h3{margin:0 0 .55rem}#reviewList ul{margin:0;padding:0;list-style:none;display:grid;gap:.4rem}#reviewList li a{display:block;text-align:left}
 </style>
 </head>
 <body>
@@ -1461,7 +1462,18 @@ async function previewActivity(panel,activity,data,files,current) {
       break;
     case "assign":
       await rich(panel,direct(data,"activity"),direct(data,"activityformat"),files,"activity");
-      numberLine(panel,"Nota máxima",direct(data,"grade"));
+      if(direct(data,"grade")==="0")note(panel,"Tarefa sem nota.");
+      else numberLine(panel,"Nota máxima",direct(data,"grade"));
+      {
+        const configs=[...data.querySelectorAll("plugin_configs > plugin_config")];
+        const option=(plugin,name)=>configs.find(c=>direct(c,"subtype")==="assignsubmission" && direct(c,"plugin")===plugin && direct(c,"name")===name);
+        const file=option("file","enabled"),text=option("onlinetext","enabled");
+        if(file && direct(file,"value")==="1"){
+          const maximum=option("file","maxfilesubmissions");
+          note(panel,maximum?"Entrega no Moodle: até "+direct(maximum,"value")+" arquivo(s).":"Entrega de arquivo no Moodle.");
+        }
+        if(text && direct(text,"value")==="1")note(panel,"O Moodle também aceita texto digitado nesta tarefa.");
+      }
       break;
     case "url": {
       const url=external(direct(data,"externalurl"));
@@ -2084,6 +2096,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=9"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=7"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=10"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=8"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>

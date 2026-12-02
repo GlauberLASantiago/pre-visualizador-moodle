@@ -6,9 +6,10 @@ const edutecCatalog = {
     "short": "EDUTEC-COMUNIDADE-2027"
   },
   "multiletramentos": {
-    "edicao": "50-r2",
+    "oferta": "2027-01",
+    "edicao": "50-r3",
     "title": "Introdução aos Multiletramentos e às Competências Digitais",
-    "file": "50_Multiletramentos_e_Competencias_Digitais_V2.mbz",
+    "file": "50_Multiletramentos_e_Competencias_Digitais_V3.mbz",
     "short": "EDUTEC-50-MULTILETRAMENTOS",
     "atalhos": {
       "0.1": "71001",
@@ -21,6 +22,7 @@ const edutecCatalog = {
     }
   },
   "avaliacao": {
+    "oferta": "2027-01",
     "edicao": "2027-01-r13",
     "title": "Avaliação em processos de aprendizagem na Educação a Distância",
     "file": "Avaliacao_EaD_Janeiro_2027_V6.mbz",
@@ -34,5 +36,26 @@ const edutecCatalog = {
       "4.1": "71024",
       "4.2": "71025"
     }
+  },
+  "metodologia-1": {
+    "title": "Metodologia de Pesquisa e Produção Científica 1",
+    "short": "EDUTEC-56-202701",
+    "file": "56_metodologia_1_Janeiro_2027_V1.mbz",
+    "oferta": "2027-01",
+    "edicao": "56-r1"
+  },
+  "metodologia-2": {
+    "title": "Metodologia de Pesquisa e Produção Científica 2",
+    "short": "EDUTEC-57-202701",
+    "file": "57_metodologia_2_Janeiro_2027_V1.mbz",
+    "oferta": "2027-01",
+    "edicao": "57-r1"
+  },
+  "projeto-integrador": {
+    "title": "Desenvolvimento do Projeto Integrador (Trabalho de Conclusão de Curso)",
+    "short": "EDUTEC-20-202701",
+    "file": "20_projeto_integrador_Janeiro_2027_V1.mbz",
+    "oferta": "2027-01",
+    "edicao": "20-r1"
   }
 };
