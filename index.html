@@ -165,7 +165,7 @@
 <input type="file" id="draft" webkitdirectory multiple hidden>
 <main>
   <section class="welcome" id="welcome" aria-label="Abrir curso">
-    <section style="padding:1.5rem;margin-bottom:1rem;background:white;border:1px solid #bdced6;border-radius:12px"><h2>Mostruário EduTec</h2><p>Ambientes de janeiro de 2027 para revisão da equipe.</p><p><a href="./mostruario/planejamento.html">Planejamento e checklist da equipe</a></p><nav id="reviewList" class="actions" style="margin-top:1rem" aria-label="Ambientes para revisão"></nav></section><div class="upload" id="dropzone">
+    <section style="padding:1.5rem;margin-bottom:1rem;background:white;border:1px solid #bdced6;border-radius:12px"><h2>Mostruário EduTec</h2><p>Comunidade e componentes curriculares para revisão da equipe.</p><p><a href="./mostruario/planejamento.html">Planejamento e checklist da equipe</a></p><nav id="reviewList" class="actions" style="margin-top:1rem" aria-label="Ambientes para revisão"></nav></section><div class="upload" id="dropzone">
       <h1>Abra um curso do Moodle</h1>
       <p>Escolha um backup do Moodle, uma pasta de rascunho ou um pacote SCORM para revisar o conteúdo.</p>
       <div class="actions">
@@ -1021,7 +1021,7 @@ async function presentInput(input,id,source,mode) {
   $("search").value="";
   $("welcome").hidden=true;
   $("workspace").hidden=false;
-  $("workspace").classList.toggle("edutec-oferta",Boolean(course && ["Avaliação em processos de aprendizagem na Educação a Distância","Comunidade EduTec"].includes(course.title)));
+  $("workspace").classList.toggle("edutec-oferta",Boolean(course && Object.values(edutecCatalog).some(item => item.title === course.title)));
   $("workspace").classList.toggle("edutec-2027",Boolean(course?.sectors.some(section=>section.summary?.includes('data-edutec-identidade="2027"'))));
   $("workspace").toggleAttribute("data-package",!course);
   $("topActions").hidden=false;
@@ -2028,6 +2028,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=7"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=7"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=8"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=7"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>

@@ -5,6 +5,21 @@ const edutecCatalog = {
     "file": "Comunidade_EduTec_2027_V1.mbz",
     "short": "EDUTEC-COMUNIDADE-2027"
   },
+  "multiletramentos": {
+    "edicao": "50-r1",
+    "title": "Introdução aos Multiletramentos e às Competências Digitais",
+    "file": "50_Multiletramentos_e_Competencias_Digitais_V1.mbz",
+    "short": "EDUTEC-50-MULTILETRAMENTOS",
+    "atalhos": {
+      "0.1": "71001",
+      "0.2": "71002",
+      "0.3": "71003",
+      "0.4": "71004",
+      "0.5": "71005",
+      "4.1": "71024",
+      "4.2": "71025"
+    }
+  },
   "avaliacao": {
     "edicao": "2027-01-r12",
     "title": "Avaliação em processos de aprendizagem na Educação a Distância",
