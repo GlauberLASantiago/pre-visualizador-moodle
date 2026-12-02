@@ -1,34 +1,41 @@
-const reviewParams=new URLSearchParams(location.search);
-const secretParam=new URLSearchParams(location.hash.slice(1)).get("revisao");
-if(secretParam && /^[A-Za-z0-9_-]{43}$/.test(secretParam)){
-  sessionStorage.setItem("edutecReviewKey",secretParam);
-  history.replaceState(null,"",location.pathname+location.search);
+function courseReviewURL(id) {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set("ava", id);
+  return url.href;
 }
-function courseReviewURL(id){return location.pathname+"?edicao=jan27&ava="+encodeURIComponent(id);}
-let reviewDownload=null; async function openReview(id){
-  if(!Object.hasOwn(edutecCatalog,id)) return;
-  const encoded=sessionStorage.getItem("edutecReviewKey");
-  if(!encoded){
-    status("Para abrir a prévia da equipe, use o arquivo de acesso entregue com os AVAs. Você também pode abrir seu .mbz abaixo.");
-    return;
+
+let downloadURL;
+
+async function openReview(id) {
+  if (!Object.hasOwn(edutecCatalog, id)) return;
+  const item = edutecCatalog[id];
+  const load = beginLoad("Abrindo " + item.title + "…");
+  try {
+    const url = new URL("./mostruario/" + encodeURIComponent(item.file), location.href);
+    const response = await fetch(url, {signal: load.signal});
+    if (!response.ok) throw Error("Não foi possível carregar " + item.title + ". Tente novamente.");
+    const archive = await response.blob();
+    await presentInput(await openArchive(archive, item.file, 0, load), load.id);
+    if (load.id !== loadGeneration) return;
+    document.title = item.title + " · Pré-visualizador";
+    const download = $("catalogDownload");
+    if (downloadURL) URL.revokeObjectURL(downloadURL);
+    downloadURL = URL.createObjectURL(archive);
+    download.href = downloadURL;
+    download.download = item.file;
+    $("catalogReturn").hidden = false;
+  } catch (error) {
+    if (load.id === loadGeneration) status(error.message, true);
   }
-  const load=beginLoad("Abrindo a prévia de "+edutecCatalog[id].title+"…");
-  try{
-    const response=await fetch("./mostruario/"+id+".bin?v=2",{signal:load.signal,cache:"no-cache"});
-    if(!response.ok) throw Error("Não foi possível carregar este ambiente.");
-    const sealed=new Uint8Array(await response.arrayBuffer());
-    status('Conferindo o acesso da equipe…'); const raw=Uint8Array.from(atob(encoded.replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0));
-    const key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
-    const data=await crypto.subtle.decrypt({name:"AES-GCM",iv:sealed.slice(0,12)},key,sealed.slice(12));
-    status('Lendo as atividades e os materiais…');const item=edutecCatalog[id];
-    await presentInput(await openArchive(new Blob([data]),item.file,0,load),load.id);
-    if(load.id===loadGeneration){document.title=item.title+" · Pré-visualizador";$("catalogReturn").hidden=false;
-      if(reviewDownload)URL.revokeObjectURL(reviewDownload);
-      reviewDownload=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));
-      const download=$("catalogDownload");download.href=reviewDownload;download.download=item.file;}
-  }catch(error){if(load.id===loadGeneration) status(error.name==="OperationError"?"A chave de revisão não corresponde à edição publicada. Abra o acesso entregue com os AVAs.":error.message,true);}
 }
-for(const [id,item] of Object.entries(edutecCatalog)){
- const a=element("a",item.title,"action");a.href=courseReviewURL(id);$("reviewList").append(a);
+
+for (const [id, item] of Object.entries(edutecCatalog)) {
+  const link = element("a", item.title, "action");
+  link.href = courseReviewURL(id);
+  $("reviewList").append(link);
 }
-openReview(reviewParams.get("ava"));
+
+if (new URLSearchParams(location.hash.slice(1)).has("revisao")) {
+  history.replaceState(null, "", location.pathname + location.search);
+}
+openReview(new URLSearchParams(location.search).get("ava"));

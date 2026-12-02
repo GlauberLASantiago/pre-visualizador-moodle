@@ -1279,7 +1279,7 @@ window.addEventListener("message",event=>{
     const btn=[...$("detail").querySelectorAll(".filelist button")].find(b=>b.textContent===data.attachment.split("/").pop());
     if(btn)btn.click();return;
   }
-  if(frame && Object.hasOwn(edutecCatalog,data.peer) && sessionStorage.getItem("edutecReviewKey")){
+  if(frame && Object.hasOwn(edutecCatalog,data.peer)){
     location.assign(courseReviewURL(data.peer));return;
   }
   if(frame && Number.isFinite(data.height)) {
@@ -1878,6 +1878,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./mostruario/cursos.js"></script><script src="./mostruario/catalogo.js?v=3"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./mostruario/cursos.js"></script><script src="./mostruario/catalogo.js?v=4"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
