@@ -22,6 +22,8 @@ function catalogView() {
   if (step && /^\d+\.\d+$/.test(step)) {
     const activity = [...course.activities.values()].find(item => item.title.startsWith(step + " ·"));
     if (activity) return activity.id;
+    const previous = edutecCatalog[activeSource]?.atalhos?.[step];
+    if (course.activities.has(previous)) return previous;
   }
   return firstView();
 }
