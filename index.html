@@ -121,6 +121,9 @@
 #workspace.edutec-oferta{font-family:Arial,Helvetica,sans-serif}#workspace.edutec-oferta .courseheading{border-bottom:3px solid #21749a;padding-bottom:.8rem}
 #workspace.edutec-oferta #courseTabs{border-bottom:1px solid #cbd6de;gap:0}#workspace.edutec-oferta #courseTabs button{border:1px solid transparent;border-radius:5px 5px 0 0;background:white;color:#314452}#workspace.edutec-oferta #courseTabs button[aria-current=true]{border-color:#becad2;border-bottom-color:white;color:#963d00;font-weight:bold}
 #workspace.edutec-oferta .course-block{border-left-color:#d35400;background:#fff6ed}
+#workspace.edutec-2027{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#workspace.edutec-2027 #courseTabs button[aria-current=true]{color:#754452;border-color:#bcdfb9;background:#f4f8e9}
+#workspace.edutec-2027 .course-block{background:white;border-left-color:#bcdfb9}
 @media(max-width:999px){
   #workspace.edutec-oferta>section{display:flex;flex-direction:column;min-width:0}
   #workspace.edutec-oferta #courseTabs{margin-top:.8rem}
@@ -1018,6 +1021,7 @@ async function presentInput(input,id) {
   $("welcome").hidden=true;
   $("workspace").hidden=false;
   $("workspace").classList.toggle("edutec-oferta",Boolean(course && ["Avaliação em processos de aprendizagem na Educação a Distância","Comunidade EduTec"].includes(course.title)));
+  $("workspace").classList.toggle("edutec-2027",Boolean(course?.sectors.some(section=>section.summary?.includes('data-edutec-identidade="2027"'))));
   $("workspace").toggleAttribute("data-package",!course);
   $("topActions").hidden=false;
   $("exportActions").hidden=!course;
@@ -2018,6 +2022,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=3"></script><script src="./mostruario/catalogo.js?v=6"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=4"></script><script src="./mostruario/catalogo.js?v=6"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
