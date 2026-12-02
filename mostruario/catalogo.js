@@ -16,13 +16,8 @@ async function openReview(id) {
     const response = await fetch(url, {signal: load.signal, cache: "no-cache"});
     if (!response.ok) throw Error("Não foi possível carregar " + item.title + ". Tente novamente.");
     const archive = await response.blob();
-    await presentInput(await openArchive(archive, item.file, 0, load), load.id);
+    await presentInput(await openArchive(archive, item.file, 0, load), load.id, id, "replace");
     if (load.id !== loadGeneration) return;
-    const step = new URLSearchParams(location.search).get("etapa");
-    if (step && /^\d+\.\d+$/.test(step)) {
-      const activity = [...course.activities.values()].find(a => a.title.startsWith(step + " ·"));
-      if (activity) await show(activity.id);
-    }
     document.title = item.title + " · Pré-visualizador";
     const download = $("catalogDownload");
     if (downloadURL) URL.revokeObjectURL(downloadURL);

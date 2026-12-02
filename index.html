@@ -995,15 +995,10 @@ function beginLoad(message) {
 }
 async function openSelection(selection,isDraft) {
   if(!selection?.length) return;
-  const load=beginLoad(isDraft ? "Lendo os arquivos do rascunho…" : "Lendo o arquivo…");
-  try {
-    const file=selection[0];
-    await presentInput(isDraft ? draftArchive(selection) : await openArchive(file,file.name,0,load),load.id);
-  } catch(error) {
-    if(load.id===loadGeneration) status(error.message || "O arquivo não pôde ser lido.",true);
-  }
+  const files=Array.from(selection);
+  await openLocalSource(load=>isDraft ? draftArchive(files) : openArchive(files[0],files[0].name,0,load));
 }
-async function presentInput(input,id) {
+async function presentInput(input,id,source,mode) {
   if(id!==loadGeneration) return;
   const {kind,archive,name}=input;
   $("catalogReturn").hidden=true;
@@ -1015,6 +1010,12 @@ async function presentInput(input,id) {
   frameSources.clear();
   clearPreviewMedia();
   course=next;
+  activeSource=source;
+  const catalog=Object.hasOwn(edutecCatalog,source);
+  const saved=history.state?.moodlePreview;
+  const restoring=mode!=="push" && saved?.source===source;
+  if(restoring) currentVisit=saved;
+  document.title=catalog ? edutecCatalog[source].title+" · Pré-visualizador" : viewerTitle;
   selected="";
   openGroups.clear();
   $("search").value="";
@@ -1041,10 +1042,13 @@ async function presentInput(input,id) {
       const tab=button(section.title,()=>show("section:"+section.id));
       tab.dataset.section=section.id;tabs.append(tab);
     }
-    await show(course.sectors.length?"section:"+course.sectors[0].id:"overview");
+    const view=restoring && validView(saved.view) ? saved.view : catalog ? catalogView() : firstView();
+    const part=restoring ? saved.part : catalog ? new URLSearchParams(location.search).get("parte") || "" : "";
+    await show(view,restoring ? "restore" : mode,part);
     return;
   }
   $("courseBlocks").replaceChildren();$("courseBlocks").hidden=true;
+  writeVisit("package","",mode);
   $("courseTabs").hidden=true;
   $("nav").replaceChildren();
   $("courseMeta").textContent=name;
@@ -1059,13 +1063,7 @@ async function presentInput(input,id) {
     const panel=makePanel("Backups encontrados","Arquivo ZIP");
     const list=element("div",null,"filelist");
     for(const path of input.backups) list.append(button(path,async()=>{
-      const load=beginLoad("Lendo "+path+"…");
-      try {
-        const nested=await archive.blob(path);
-        await presentInput(await openArchive(nested,path.split("/").at(-1),input.depth+1,load),load.id);
-      } catch(error) {
-        if(load.id===loadGeneration) status(error.message,true);
-      }
+      await openLocalSource(async load=>openArchive(await archive.blob(path),path.split("/").at(-1),input.depth+1,load));
     }));
     panel.append(list);
   }
@@ -1383,8 +1381,10 @@ async function readActivity(current,activity) {
   return {data,files:current.records.get(root?.getAttribute("contextid")) || [],
     hidden:direct(module?.documentElement,"visible")==="0"};
 }
-async function show(id) {
+async function show(id,mode="push",part="") {
   if(!course) return;
+  if(mode==="push" && id===selected && !currentVisit?.part) return;
+  writeVisit(id,part,mode);
   const generation=++detailGeneration;
   const current=course;
   selected=id;
@@ -1641,9 +1641,10 @@ async function previewActivity(panel,activity,data,files,current) {
       label.append(select);
       nav.append(label,back,next);
       panel.append(nav,reading);
-      async function open(i) {
+      async function open(i,record=true) {
         const chapter = chapters[i];
         if (!chapter) return;
+        if(record) writeVisit(selected,i ? String(i+1) : "");
         select.value = String(i);
         back.disabled = i===0;
         next.disabled = i===chapters.length-1;
@@ -1652,7 +1653,8 @@ async function previewActivity(panel,activity,data,files,current) {
         await rich(chapterBody,direct(chapter,"content"),direct(chapter,"contentformat"),files,"chapter",recordId(chapter));
       }
       select.addEventListener("change",()=>open(Number(select.value)));
-      await open(0);
+      const index=Number(currentVisit?.part)-1;
+      await open(chapters[index] ? index : 0,false);
       break;
     }
     case "attendance": {
@@ -1816,7 +1818,9 @@ async function previewLesson(panel,data,files) {
   const body=element("section",null,"subcard");
   panel.append(body);
   let turn=0;
-  async function render(page,feedback="") {
+  async function render(page,answer=null,record=true) {
+    if(record) writeVisit(selected,page===ordered[0] ? "" : page ? recordId(page) : "fim","push",answer ? recordId(answer) : "");
+    const feedback=answer ? direct(answer,"response") : "";
     const token=++turn;
     body.replaceChildren();
     for(const [source,frame] of frameSources) if(!frame.isConnected) frameSources.delete(source);
@@ -1843,7 +1847,7 @@ async function previewLesson(panel,data,files) {
           note(body,"Este salto é calculado pelo Moodle. Use a lista de páginas para continuar a revisão.");
           return;
         }
-        render(choices[jump] || lookup.get(jump),direct(answer,"response"));
+        render(choices[jump] || lookup.get(jump),answer);
       }));
     }
     if(!actions.children.length) {
@@ -1853,7 +1857,9 @@ async function previewLesson(panel,data,files) {
     body.append(actions);
   }
   select.addEventListener("change",()=>render(lookup.get(select.value)));
-  await render(ordered[0]);
+  const part=currentVisit?.part;
+  const answer=currentVisit?.answer && [...data.querySelectorAll("answers > answer")].find(a=>recordId(a)===currentVisit.answer);
+  await render(part==="fim" ? null : lookup.get(part) || ordered[0],answer,false);
 }
 
 function scormBridge(key) {
@@ -2022,6 +2028,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=4"></script><script src="./mostruario/catalogo.js?v=6"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=4"></script><script src="./assets/navegacao.js"></script><script src="./mostruario/catalogo.js?v=7"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
