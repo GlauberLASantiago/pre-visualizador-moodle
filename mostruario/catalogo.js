@@ -12,7 +12,8 @@ async function openReview(id) {
   const load = beginLoad("Abrindo " + item.title + "…");
   try {
     const url = new URL("./mostruario/" + encodeURIComponent(item.file), location.href);
-    const response = await fetch(url, {signal: load.signal});
+    url.searchParams.set("edicao", item.edicao || "1");
+    const response = await fetch(url, {signal: load.signal, cache: "no-cache"});
     if (!response.ok) throw Error("Não foi possível carregar " + item.title + ". Tente novamente.");
     const archive = await response.blob();
     await presentInput(await openArchive(archive, item.file, 0, load), load.id);

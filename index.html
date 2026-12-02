@@ -70,7 +70,7 @@
   .course-list li+li{border-top:1px solid var(--line)}
   .course-item{--icon-size:1.6rem;min-height:56px;padding:.8rem .45rem;border-radius:0}
   .course-item:hover{background:var(--base);color:var(--accent-dark)}
-  .course-item:focus-visible{outline-offset:-2px}
+  .resource-type{display:block;color:#526b6b;font-size:.75rem;font-weight:600}.course-item:focus-visible{outline-offset:-2px}
   .item-icon{width:var(--icon-size);height:var(--icon-size);color:#007f94}
   .item-icon[data-kind=forum],.item-icon[data-kind=chat]{color:#7950cc}
   .item-icon[data-kind=attendance],.item-icon[data-kind=workshop]{color:#a8349a}
@@ -106,13 +106,23 @@
   .credits-inner{max-width:62rem;margin:auto;padding:.9rem clamp(1rem,3vw,2rem);overflow-wrap:anywhere}
   .credits p+p{margin-top:.3rem}
   .credits a{color:var(--accent-dark);font-weight:700;text-underline-offset:.18em}
+  #indexToggle{display:none}
   @media(max-width:760px){
+    #indexToggle{display:block;width:100%;text-align:left;padding:.7rem 1rem}#indexToggle::after{content:" ▾"}#indexToggle[aria-expanded="true"]::after{content:" ▴"}#indexToggle[aria-expanded="false"]+#indexBody{display:none}
+
     header.top{align-items:flex-start;flex-direction:column}
     #workspace{grid-template-columns:1fr}
     aside{position:static;max-height:38vh}
     iframe.game{height:580px}
   }
-#courseTabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}#courseTabs button[aria-current=true]{background:#155b58;color:white}#detail .panel textarea,#detail .panel select{max-width:100%}#detail form label{display:grid;margin:.75rem 0;gap:.3rem}#detail form input,#detail form textarea{max-width:100%} </style>
+#courseTabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}#courseTabs button[aria-current=true]{background:#155b58;color:white}#detail .panel textarea,#detail .panel select{max-width:100%}#detail form label{display:grid;margin:.75rem 0;gap:.3rem}#detail form input,#detail form textarea{max-width:100%} 
+#courseBlocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.65rem;margin:0 0 1rem}#courseBlocks[hidden]{display:none}
+.course-block{border-left:4px solid #36786b;background:#eef5f1;padding:.8rem 1.1rem;border-radius:6px}.course-block h2{font-size:1.03rem;margin:0 0 .35rem}.course-block p,.course-block li,.course-block output{font-size:.94rem}.course-block ul{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;list-style:none;padding:0}.course-block output{font-weight:600}
+.feedback-preview{max-width:52rem}.feedback-preview h3{margin:1.5rem 0 .8rem;color:#84431f}
+.feedback-preview fieldset{min-width:0;margin:1.1rem 0;padding:.65rem 1rem;border:1px solid var(--line);border-radius:.4rem}
+.feedback-preview legend{font-weight:600;max-width:100%}#detail .feedback-preview fieldset label{display:flex;align-items:baseline;gap:.55rem;margin:.25rem 0}
+.feedback-preview textarea{width:100%;box-sizing:border-box}.feedback-preview .inline-choices{display:flex;flex-wrap:wrap;gap:.65rem}
+</style>
 </head>
 <body>
 <header class="top">
@@ -149,12 +159,13 @@
   </section>
   <p id="catalogReturn" hidden style="margin:.75rem 3vw"><a href="./">Voltar ao mostruário</a> &nbsp; · &nbsp; <a id="catalogDownload">Baixar este AVA (.mbz)</a></p><div id="workspace" hidden>
     <aside aria-label="Índice do curso">
+      <button type="button" id="indexToggle" aria-controls="indexBody" aria-expanded="false">Índice do curso</button><div id="indexBody">
       <div class="navhead"><strong>Índice do curso</strong><input id="search" type="search" placeholder="Buscar atividade ou tópico" aria-label="Buscar atividade ou tópico"></div>
-      <nav id="nav"></nav>
+      <nav id="nav"></nav></div>
     </aside>
     <section aria-labelledby="courseTitle">
       <div class="courseheading"><h1 id="courseTitle"></h1><p class="meta" id="courseMeta"></p></div>
-      <nav id="courseTabs" aria-label="Abas do ambiente" hidden></nav><div id="detail"></div>
+      <div id="courseBlocks" hidden></div><nav id="courseTabs" aria-label="Abas do ambiente" hidden></nav><div id="detail"></div>
     </section>
   </div>
 </main>
@@ -425,9 +436,15 @@ function button(text,action,classes) {
 }
 function iconButton(text,kind,action,classes) {
   const control=button(null,action,classes);
-  control.append(itemIcon(kind),element("span",text));
+  const caption=element("span",text);
+  if(classes==="course-item" && kind!=="subsection") caption.prepend(element("small",typeName(kind),"resource-type"));
+  control.append(itemIcon(kind),caption);
   return control;
 }
+$("indexToggle").addEventListener("click",e=>{
+  const toggle=e.currentTarget;
+  toggle.setAttribute("aria-expanded",String(toggle.getAttribute("aria-expanded")!=="true"));
+});
 function status(text,error=false) {
   $("status").hidden=!text;
   $("status").textContent=text;
@@ -882,7 +899,7 @@ async function readCourse(archive,name) {
     if(!records.has(context)) records.set(context,[]);
     records.get(context).push(row);
   }
-  return {archive,name,sectors,activities,records,context:recordId(courseNode) && courseNode.getAttribute("contextid"),
+  return {archive,name,sectors,activities,records,blocks:await courseBlocks(archive),context:recordId(courseNode) && courseNode.getAttribute("contextid"),
     title:direct(courseNode,"fullname") || value(backup,"information > original_course_fullname") || name,
     summary:direct(courseNode,"summary"),format:direct(courseNode,"summaryformat"),bank:null};
 }
@@ -995,6 +1012,8 @@ async function presentInput(input,id) {
     $("courseMeta").textContent=course.sectors.length+" tópicos · "+course.activities.size+" itens · "+
       (kind==="legacy" ? "Moodle 1.x · " : "")+name;
     if(course.sectors.length) openGroups.add(course.sectors[0].id);
+    await displayCourseBlocks(course);
+    if(id!==loadGeneration) return;
     renderNav();
     const tabs=$("courseTabs");
     tabs.replaceChildren();tabs.hidden=false;
@@ -1005,6 +1024,7 @@ async function presentInput(input,id) {
     show(course.sectors.length?"section:"+course.sectors[0].id:"overview");
     return;
   }
+  $("courseBlocks").replaceChildren();$("courseBlocks").hidden=true;
   $("courseTabs").hidden=true;
   $("nav").replaceChildren();
   $("courseMeta").textContent=name;
@@ -1247,7 +1267,7 @@ async function safeFragment(html,files=[],area="",item="") {
   await Promise.all(pending);
   return {html:draft.innerHTML,linked};
 }
-const staticBridge=`document.addEventListener("click",e=>{const file=e.target.closest("a[data-attachment]");if(file){e.preventDefault();parent.postMessage({viewer:"moodle-preview",attachment:file.dataset.attachment},"*");return;}const a=e.target.closest("a[data-review-peer]");if(a){e.preventDefault();parent.postMessage({viewer:"moodle-preview",peer:a.dataset.reviewPeer},"*");}});const send=()=>parent.postMessage({viewer:"moodle-preview",height:document.documentElement.scrollHeight},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
+const staticBridge=`document.addEventListener("click",e=>{const file=e.target.closest("a[data-attachment]");if(file){e.preventDefault();parent.postMessage({viewer:"moodle-preview",attachment:file.dataset.attachment},"*");return;}const a=e.target.closest("a[data-review-peer]");if(a){e.preventDefault();parent.postMessage({viewer:"moodle-preview",peer:a.dataset.reviewPeer},"*");}});const send=()=>parent.postMessage({viewer:"moodle-preview",height:Math.ceil(document.body.getBoundingClientRect().height)},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
 async function rich(parent,markup,format="1",files=[],area="",item="") {
   if(!parent.isConnected || !course || !String(markup || "").trim()) return;
   if(["2","4"].includes(format)) { parent.append(element("p",markup,"text")); return; }
@@ -1343,7 +1363,9 @@ async function show(id) {
   const current=course;
   selected=id;
   activePlayer=null;
-  frameSources.clear();
+  for(const [source,frame] of frameSources) {
+    if(!frame.isConnected || !frame.closest("#courseBlocks")) frameSources.delete(source);
+  }
   clearPreviewMedia();
   const section=course.sectors.find(s=>s.id===id.slice(8) && id.startsWith("section:"));
   for(const tab of $("courseTabs").children)tab.setAttribute("aria-current",String(tab.dataset.section===(section?.id || course.activities.get(id)?.section)));
@@ -1361,7 +1383,7 @@ async function show(id) {
     if(id==="overview" || section) {
       const panel=makePanel(section?.title || "Visão geral","Curso");
       await rich(panel,section ? section.summary : current.summary, section ? section.format : current.format,
-        current.legacyFiles || current.records.get(current.context) || [],"summary",section?.id || "");
+        current.legacyFiles || current.records.get(current.context) || [],section ? "section" : "summary",section?.id || "");
       if(generation!==detailGeneration) return;
       const list=element("ul",null,"course-list");
       const entries=section ? section.items : current.sectors;
@@ -1490,27 +1512,123 @@ async function previewActivity(panel,activity,data,files,current) {
         label.append(input);form.append(label);
       }
       const submit=element("button","Pré-visualizar publicação");submit.type="submit";form.append(submit);
-      form.addEventListener("submit",e=>{e.preventDefault();result.replaceChildren();
+      let firstPost=true;
+      form.addEventListener("submit",e=>{e.preventDefault();result.replaceChildren();if(firstPost){previewParticipation("record_created");firstPost=false;}
         const entry=new FormData(form);result.append(element("h3",entry.get("Título")||"Publicação"),element("p",entry.get("Componente")||""),element("p",entry.get("Relato")||""));
         const preview=entry.get("Imagem");if(preview instanceof File && /^image\/(png|jpeg|webp)$/.test(preview.type)){const img=element("img");img.style.maxWidth="100%";img.alt="Imagem da sua produção";const u=URL.createObjectURL(preview);img.onload=()=>URL.revokeObjectURL(u);img.src=u;result.append(img);}
-        const comment=element("textarea");comment.setAttribute("aria-label","Comentário de teste");result.append(comment,button("Comentar na prévia",()=>{if(comment.value.trim()){result.append(element("p",comment.value.trim()));comment.value="";}}));
+        const comment=element("textarea");comment.setAttribute("aria-label","Comentário de teste");result.append(comment,button("Comentar na prévia",()=>{if(comment.value.trim()){previewParticipation("comment_created");result.append(element("p",comment.value.trim()));comment.value="";}}));
       });panel.append(form,result);break;
     }
     case "feedback": {
-      note(panel,"Pesquisa de opinião. Na prévia, você pode experimentar o preenchimento. O envio anônimo acontece no Moodle.");
-      const items=[...data.querySelectorAll("items > item")].sort((a,b)=>Number(direct(a,"position"))-Number(direct(b,"position")));
-      for(const item of items){const type=direct(item,"typ"),name=plain(direct(item,"name"));if(type==="label"){const heading=plain(direct(item,"presentation"));if(heading)panel.append(element("h3",heading));continue;}
-        const label=element("label",name);const control=element(type==="multichoice"?"select":"textarea");if(type==="multichoice"){control.append(element("option","Selecione"));for(const t of direct(item,"presentation").replace(/^.*?>>>>>>?/,"").split("|"))control.append(element("option",plain(t).trim()));}
-        label.append(control);panel.append(label);} break;
-    }
-    case "book":
-      for(const chapter of data.querySelectorAll("chapters > chapter")) {
-        const box=element("div",null,"subcard");
-        box.append(element("h3",direct(chapter,"title") || "Capítulo"));
-        panel.append(box);
-        await rich(box,direct(chapter,"content"),direct(chapter,"contentformat"),files,"chapter",recordId(chapter));
+      const anonymous = direct(data, "anonymous") === "1";
+      note(panel, anonymous ? "Pesquisa anônima. Você pode experimentar o formulário nesta prévia." :
+        "Você pode experimentar o formulário nesta prévia.");
+      const opener = element("button", "Responder às questões");
+      opener.type = "button";
+      const form = element("form", null, "feedback-preview");
+      form.hidden = true;
+      const items = [...data.querySelectorAll("items > item")].sort((a, b) =>
+        Number(direct(a, "position")) - Number(direct(b, "position")));
+      let firstHeading;
+      for (const item of items) {
+        const type = direct(item, "typ");
+        const presentation = direct(item, "presentation");
+        const name = plain(direct(item, "name"));
+        const required = direct(item, "required") === "1";
+        const fieldName = "feedback-" + recordId(item);
+        if (type === "label") {
+          const heading = element("h3", plain(presentation).replace(/^[.\s]+/, ""));
+          form.append(heading);
+          firstHeading ??= heading;
+          continue;
+        }
+        if (type === "multichoice") {
+          const [subtype, config = ""] = presentation.split(">>>>>");
+          const [values, horizontal] = config.split("<<<<<");
+          const options = values.split("|").map(v => plain(v.trim()));
+          const field = element("fieldset");
+          field.append(element("legend", name + (required ? " (obrigatória)" : "")));
+          if (subtype === "d") {
+            const select = element("select");
+            select.setAttribute("aria-label", name);
+            select.required = required;
+            select.append(new Option("Selecione", ""));
+            options.forEach(option => select.append(new Option(option)));
+            field.append(select);
+          } else {
+            if (subtype === "r" && !direct(item, "options").includes("h")) options.unshift("Sem resposta");
+            const choices = element("div", null, horizontal === "1" ? "inline-choices" : "");
+            for (const option of options) {
+              const label = element("label");
+              const input = element("input");
+              input.name = fieldName;
+              input.type = subtype === "c" ? "checkbox" : "radio";
+              input.required = required && input.type === "radio";
+              label.append(input, document.createTextNode(option));
+              choices.append(label);
+            }
+            field.append(choices);
+          }
+          form.append(field);
+        } else if (type === "textarea" || type === "textfield") {
+          const label = element("label", name + (required ? " (obrigatória)" : ""));
+          const control = element(type === "textarea" ? "textarea" : "input");
+          if (type === "textarea") control.rows = Math.min(30, Math.max(1, Number(presentation.split("|")[1]) || 5));
+          control.required = required;
+          label.append(control);
+          form.append(label);
+        } else if (type !== "pagebreak") {
+          form.append(element("p", name));
+        }
       }
+      const finish = element("button", "Concluir o teste da pesquisa");
+      finish.type = "submit";
+      form.append(finish);
+      opener.addEventListener("click", () => {
+        opener.hidden = true;
+        form.hidden = false;
+        const target = firstHeading || form;
+        target.tabIndex = -1;
+        target.focus();
+      });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        form.hidden = true;
+        const result = element("p", "Prévia concluída. As respostas de teste não foram enviadas.");
+        result.tabIndex = -1;
+        panel.append(result);
+        result.focus();
+      });
+      panel.append(opener, form);
       break;
+    }
+    case "book": {
+      const chapters = [...data.querySelectorAll("chapters > chapter")].filter(ch => direct(ch,"hidden") !== "1").sort((a,b) => Number(direct(a,"pagenum")) - Number(direct(b,"pagenum")));
+      if (!chapters.length) break;
+      const nav = element("div",null,"actions");
+      const label = element("label","Capítulo do livro ");
+      const select = element("select");
+      chapters.forEach((ch,i) => select.append(new Option(direct(ch,"title"),String(i))));
+      const reading = element("section",null,"book-reading");
+      const back = button("Capítulo anterior",()=>open(Number(select.value)-1));
+      const next = button("Próximo capítulo",()=>open(Number(select.value)+1));
+      label.append(select);
+      nav.append(label,back,next);
+      panel.append(nav,reading);
+      async function open(i) {
+        const chapter = chapters[i];
+        if (!chapter) return;
+        select.value = String(i);
+        back.disabled = i===0;
+        next.disabled = i===chapters.length-1;
+        const chapterBody = element("div");
+        reading.replaceChildren(element("h3",direct(chapter,"title")),chapterBody);
+        await rich(chapterBody,direct(chapter,"content"),direct(chapter,"contentformat"),files,"chapter",recordId(chapter));
+      }
+      select.addEventListener("change",()=>open(Number(select.value)));
+      await open(0);
+      break;
+    }
     case "attendance": {
       const sessions=[...data.querySelectorAll("sessions > session")];
       if(!sessions.length) break;
@@ -1878,6 +1996,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./mostruario/cursos.js"></script><script src="./mostruario/catalogo.js?v=4"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=2"></script><script src="./mostruario/catalogo.js?v=5"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
