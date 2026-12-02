@@ -183,7 +183,7 @@
       <nav id="nav"></nav></div>
     </aside>
     <section aria-labelledby="courseTitle">
-      <div class="courseheading"><h1 id="courseTitle"></h1><p class="meta" id="courseMeta"></p></div>
+      <div class="courseheading"><h1 id="courseTitle"></h1><p class="meta" id="courseMeta"></p><nav id="relatedCourses" aria-label="Ambientes deste componente" hidden></nav></div>
       <div id="courseBlocks" hidden></div><nav id="courseTabs" aria-label="Abas do ambiente" hidden></nav><div id="detail"></div>
     </section>
   </div>
@@ -1023,8 +1023,20 @@ async function presentInput(input,id,source,mode) {
   $("welcome").hidden=true;
   $("workspace").hidden=false;
   $("workspace").classList.toggle("edutec-oferta",Boolean(course && Object.values(edutecCatalog).some(item => item.title === course.title)));
-  $("workspace").classList.toggle("edutec-2027",Boolean(course?.sectors.some(section=>section.summary?.includes('data-edutec-identidade="2027"'))));
+  $("workspace").classList.toggle("edutec-2027",Boolean(edutecCatalog[source]?.rotulosNaAba || course?.sectors.some(section=>section.summary?.includes('data-edutec-identidade="2027"'))));
   $("workspace").toggleAttribute("data-package",!course);
+  const relatedNav=$("relatedCourses");
+  relatedNav.replaceChildren();
+  if(catalog) {
+    const parent=edutecCatalog[source].vinculadoA;
+    for(const [id,item] of Object.entries(edutecCatalog)) {
+      if(id!==parent && item.vinculadoA!==source) continue;
+      const a=element("a",id===parent?"Voltar ao AVA de orientação":"Abrir o LaV de prática");
+      a.href=courseReviewURL(id);
+      relatedNav.append(a);
+    }
+  }
+  relatedNav.hidden=!relatedNav.childElementCount;
   $("topActions").hidden=false;
   $("exportActions").hidden=!course;
   $("exportStatus").hidden=true;
@@ -1240,6 +1252,7 @@ async function safeFragment(html,files=[],area="",item="") {
   const draft=document.createElement("template");
   draft.innerHTML=html;
   const linked=mediaReferences(draft.content);
+  const peerLinks=new Map();
   draft.content.querySelectorAll("script,iframe,frame,object,embed,form,meta,link,base,svg foreignObject").forEach(n=>n.remove());
   const allowMedia=/^(image|audio|video)\//;
   const pending=[];
@@ -1258,10 +1271,20 @@ async function safeFragment(html,files=[],area="",item="") {
           node.localName==="source") && attr!=="href";
       const legacyName=course.legacyId ? legacyFilePath(path,course.legacyId) : "";
       const related=isAnchor && /^\/course\/view\.php\?name=/.test(path) ? Object.entries(edutecCatalog).find(([,v])=>v.short===new URL(path,location.origin).searchParams.get("name")) : null;
-      const cm=isAnchor && /^\$@(SCORM|URL)VIEWBYID\*(\d+)@\$$/.exec(path);
+      const cm=isAnchor && /^\$@(SCORM|URL|PAGE)VIEWBYID\*(\d+)@\$$/.exec(path);
+      const sectionLink=isAnchor && /^\$@COURSEVIEWBYID\*\d+@\$&section=(\d+)$/.exec(path);
+      const targetSection=sectionLink && course.sectors.find(s=>s.number===Number(sectionLink[1]));
       if(cm && course.activities.get(cm[2])?.type===cm[1].toLowerCase()) {
         node.href="#";node.dataset.courseActivity=cm[2];
+      } else if(targetSection) {
+        node.href="#";node.dataset.courseActivity="section:"+targetSection.id;
       } else if(related) {
+        if(edutecCatalog[activeSource]?.rotulosNaAba) {
+          peerLinks.set(related[0],node.textContent.trim() || related[1].title);
+          if(node.parentElement?.localName==="p" && node.parentElement.textContent.trim()===node.textContent.trim()) node.parentElement.remove();
+          else node.replaceWith(document.createTextNode(node.textContent));
+          continue;
+        }
         node.href="#";node.dataset.reviewPeer=related[0];
       } else if(isAnchor && external(path) && !files.some(file=>file.path===legacyName)) {
         node.href=external(path);
@@ -1287,14 +1310,14 @@ async function safeFragment(html,files=[],area="",item="") {
     }
   }
   await Promise.all(pending);
-  return {html:draft.innerHTML,linked};
+  return {html:draft.innerHTML,linked,peerLinks};
 }
 const staticBridge=`document.addEventListener("click",e=>{const cm=e.target.closest("a[data-course-activity]");if(cm){e.preventDefault();parent.postMessage({viewer:"moodle-preview",activity:cm.dataset.courseActivity},"*");return;}const file=e.target.closest("a[data-attachment]");if(file){e.preventDefault();parent.postMessage({viewer:"moodle-preview",attachment:file.dataset.attachment},"*");return;}const a=e.target.closest("a[data-review-peer]");if(a){e.preventDefault();parent.postMessage({viewer:"moodle-preview",peer:a.dataset.reviewPeer},"*");}});const send=()=>parent.postMessage({viewer:"moodle-preview",height:Math.ceil(document.body.getBoundingClientRect().height)},"*"); new ResizeObserver(send).observe(document.body); window.addEventListener("load",send); send();`;
 async function rich(parent,markup,format="1",files=[],area="",item="") {
   if(!parent.isConnected || !course || !String(markup || "").trim()) return;
   if(["2","4"].includes(format)) { parent.append(element("p",markup,"text")); return; }
   const current=course;
-  const {html,linked}=await safeFragment(markup,files,area,item);
+  const {html,linked,peerLinks}=await safeFragment(markup,files,area,item);
   if(!parent.isConnected) return;
   const frame=element("iframe");
   frame.title="Conteúdo da atividade";
@@ -1313,13 +1336,18 @@ async function rich(parent,markup,format="1",files=[],area="",item="") {
   parent.append(frame);
   frameSources.set(frame.contentWindow,frame);
   await loaded;
+  for(const [id,title] of peerLinks) {
+    const a=element("a",title,"action");
+    a.href=courseReviewURL(id);
+    parent.append(a);
+  }
   await showLinkedMedia(parent,linked,files,current,area,item);
 }
 window.addEventListener("message",event=>{
   const data=event.data;
   if(!data || data.viewer!=="moodle-preview") return;
   const frame=frameSources.get(event.source);
-  if(frame && typeof data.activity==="string" && course?.activities.has(data.activity)){show(data.activity);return;}
+  if(frame && typeof data.activity==="string" && (course?.activities.has(data.activity) || course?.sectors.some(s=>data.activity==="section:"+s.id))){show(data.activity);return;}
   if(frame && typeof data.attachment==="string"){
     const btn=[...$("detail").querySelectorAll(".filelist button")].find(b=>b.textContent===data.attachment.split("/").pop());
     if(btn)btn.click();return;
@@ -1414,8 +1442,15 @@ async function show(id,mode="push",part="") {
       if(generation!==detailGeneration) return;
       const list=element("ul",null,"course-list");
       const entries=section ? section.items : current.sectors;
+      const inlineLabels=[];
       for(const entry of entries) {
         const row=element("li");
+        if(section && entry.type==="label" && edutecCatalog[activeSource]?.rotulosNaAba) {
+          row.classList.add("inline-label");
+          list.append(row);
+          inlineLabels.push([row,entry]);
+          continue;
+        }
         row.append(iconButton(entry.title,section ? entry.type : "subsection",()=>{
           show(section?entry.id:"section:"+entry.id);
           const heading=$("detail").querySelector("h2");
@@ -1429,6 +1464,14 @@ async function show(id,mode="push",part="") {
       }
       if(entries.length) panel.append(element("h3",section?"Atividades":"Tópicos"),list);
       else note(panel,"Nenhuma atividade neste tópico.");
+      await Promise.all(inlineLabels.map(async ([row,entry])=>{
+        const {data,files,hidden}=await readActivity(current,entry);
+        if(!row.isConnected) return;
+        if(hidden) note(row,"Oculto para estudantes no Moodle.");
+        const html=direct(data,"intro");
+        if(html) await rich(row,html,direct(data,"introformat") || "1",files,"intro");
+        else row.textContent=entry.title;
+      }));
     } else {
       const activity=current.activities.get(id);
       if(!activity) return;
@@ -2096,6 +2139,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=10"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=8"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=11"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=9"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>

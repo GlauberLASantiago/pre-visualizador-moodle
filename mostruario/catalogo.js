@@ -49,7 +49,7 @@ if (edutecCatalog.comunidade) {
 }
 const offers = new Map();
 for (const [id,item] of Object.entries(edutecCatalog)) {
-  if (id === "comunidade") continue;
+  if (id === "comunidade" || item.vinculadoA) continue;
   const month = item.oferta || "";
   if (!offers.has(month)) offers.set(month,[]);
   offers.get(month).push([id,item]);
@@ -59,7 +59,11 @@ for (const month of [...offers.keys()].sort((a,b)=>(a||"9999-99").localeCompare(
   section.append(element("h3",reviewGroup(month)));
   const links = element("ul");
   for(const [id,item] of offers.get(month).sort((a,b)=>a[1].title.localeCompare(b[1].title,"pt-BR",{numeric:true}))){
-    const row=element("li");row.append(reviewLink(id,item));links.append(row);
+    const row=element("li");row.append(reviewLink(id,item));
+    for(const [childID,child] of Object.entries(edutecCatalog)){
+      if(child.vinculadoA===id)row.append(reviewLink(childID,child));
+    }
+    links.append(row);
   }
   section.append(links);reviewList.append(section);
 }
