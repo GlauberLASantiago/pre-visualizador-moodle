@@ -1737,6 +1737,54 @@ function questionMarkup(question,current) {
   node.setAttribute("alt",direct(question,"name") || "Ilustração da questão");
   return text+node.outerHTML;
 }
+function previewDragWords(card,q,order,targets) {
+  const words=[...q.querySelectorAll("answers > answer")].map((answer,i)=>{
+    const config=direct(answer,"feedback");
+    const group=config.match(/"draggroup";(?:i:(\d+)|s:\d+:"(\d+)")/);
+    return {id:i+1,word:plain(direct(answer,"answertext")),group:group?.[1]||group?.[2]||"1",
+      repeatable:/"infinite";(?:b:1|i:1)/.test(config)};
+  });
+  if(!targets.length || !targets.every(id=>words[id-1])) {
+    note(card,"O Moodle apresenta as lacunas ao iniciar a tentativa.");return;
+  }
+  const choices=[...words];
+  if(value(q,"ddwtos > shuffleanswers")==="1"){
+    for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+  }
+  note(card,"Arraste as palavras para as lacunas numeradas. Você também pode escolher a resposta em cada lista.");
+  const bank=element("div",null,"actions");card.append(bank);
+  const feedback=element("p");feedback.setAttribute("aria-live","polite");
+  const slots=[];
+  function place(select,id){
+    const choice=words[Number(id)-1];
+    if(choice&&!choice.repeatable)for(const field of slots){if(field!==select&&field.value===id)field.value="";}
+    select.value=id;feedback.textContent="";
+  }
+  for(const option of choices){
+    const tile=element("span",option.word);tile.draggable=true;
+    tile.style.cssText="display:inline-block;cursor:grab;background:#edf4f8;color:#193d50;border:1px solid #83a2b1;border-radius:6px;padding:.35em .65em;margin:.2em";
+    tile.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain","q"+order+":"+option.id);e.dataTransfer.effectAllowed="copy";});
+    bank.append(tile);
+  }
+  for(const [i,target] of targets.entries()){
+    const label=element("label"), targetLabel=element("span","Lacuna "+(i+1)+" "),select=element("select");
+    label.style.cssText="display:flex;align-items:center;flex-wrap:wrap;gap:.5em;padding:.5em;margin:.5em 0;border:1px dashed #8ca6ad;border-radius:6px";select.style.maxWidth="100%";
+    select.append(new Option("Escolha uma palavra",""));
+    for(const option of choices.filter(x=>x.group===words[target-1].group))select.append(new Option(option.word,String(option.id)));
+    select.onchange=()=>place(select,select.value);
+    label.ondragover=e=>e.preventDefault();
+    label.ondrop=e=>{
+      e.preventDefault();const [origin,id]=e.dataTransfer.getData("text/plain").split(":");
+      if(origin==="q"+order&&[...select.options].some(opt=>opt.value===id))place(select,id);
+    };
+    slots.push(select);label.append(targetLabel,select);card.append(label);
+  }
+  card.append(button("Conferir palavras na prévia",()=>{
+    if(slots.some(s=>!s.value)){feedback.textContent="Preencha as lacunas antes de conferir.";return;}
+    const correct=slots.filter((s,i)=>Number(s.value)===targets[i]).length;
+    feedback.textContent=correct+" de "+slots.length+" lacunas corretas. "+plain(direct(q,"generalfeedback"));
+  }),feedback);
+}
 async function previewQuiz(panel,data,current) {
   numberLine(panel,"Nota máxima",direct(data,"grade"));
   const questions=await quizRows(data,current);
@@ -1755,8 +1803,12 @@ async function previewQuiz(panel,data,current) {
     }
     const q=row.question, type=direct(q,"qtype");
     const files=current.legacyFiles || current.records.get(row.context) || [];
-    await rich(card,questionMarkup(q,current),direct(q,"questiontextformat"),files,"questiontext",recordId(q));
+    const targets=[];
+    let markup=questionMarkup(q,current);
+    if(type==="ddwtos")markup=markup.replace(/\[\[(\d+)\]\]/g,(_,id)=>{targets.push(Number(id));return "<strong>[lacuna "+targets.length+"]</strong>";});
+    await rich(card,markup,direct(q,"questiontextformat"),files,"questiontext",recordId(q));
     if(type==="description") continue;
+    if(type==="ddwtos"){previewDragWords(card,q,order,targets);continue;}
     const answers=[...q.querySelectorAll("answers > answer, question_answers > question_answer")];
     if(["multichoice","truefalse"].includes(type) && answers.length) {
       const field=element("fieldset");
@@ -1768,7 +1820,11 @@ async function previewQuiz(panel,data,current) {
         const input=element("input");
         input.type=multi?"checkbox":"radio"; input.name="quiz-slot-"+order;
         input.dataset.feedback=plain(direct(answer,"feedback")||direct(q,"generalfeedback"));input.dataset.correct=String(Number(direct(answer,"fraction"))>0);
-        const answerText=direct(answer,"answertext") || direct(answer,"answer_text") || direct(answer,"answer");
+        let answerText=direct(answer,"answertext") || direct(answer,"answer_text") || direct(answer,"answer");
+        if(type==="truefalse"){
+          const trueId=value(q,"truefalse > trueanswer");
+          if(trueId)answerText=recordId(answer)===trueId?"Verdadeiro":"Falso";
+        }
         if(/<(?:img|audio|video|a\s|object|iframe)\b/i.test(answerText)) {
           const display=element("div");
           display.style.flex="1";
@@ -2028,6 +2084,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=8"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=7"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=9"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=7"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
