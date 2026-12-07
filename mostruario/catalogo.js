@@ -11,15 +11,11 @@ async function openReview(id) {
   const item = edutecCatalog[id];
   const load = beginLoad("Abrindo " + item.title + "…");
   try {
-    const files = item.parts || [item.file];
-    const parts = await Promise.all(files.map(async name => {
-      const url = new URL("./mostruario/" + encodeURIComponent(name), location.href);
-      url.searchParams.set("edicao", item.edicao || "1");
-      const response = await fetch(url, {signal: load.signal, cache: "no-cache"});
-      if (!response.ok) throw Error("Não foi possível carregar " + item.title + ". Tente novamente.");
-      return response.blob();
-    }));
-    const archive = parts.length === 1 ? parts[0] : new Blob(parts, {type: "application/zip"});
+    const url = new URL("./mostruario/" + encodeURIComponent(item.file), location.href);
+    url.searchParams.set("edicao", item.edicao || "1");
+    const response = await fetch(url, {signal: load.signal, cache: "no-cache"});
+    if (!response.ok) throw Error("Não foi possível carregar " + item.title + ". Tente novamente.");
+    const archive = await response.blob();
     await presentInput(await openArchive(archive, item.file, 0, load), load.id, id, "replace");
     if (load.id !== loadGeneration) return;
     document.title = item.title + " · Pré-visualizador";
