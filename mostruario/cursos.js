@@ -1,9 +1,9 @@
 const edutecCatalog = {
   "ambientes-virtuais": {
     "title": "Ambientes Virtuais de Aprendizagem: uma aplicação básica no Moodle",
-    "file": "04_Ambientes_Virtuais_de_Aprendizagem_Orientacao_V2.mbz",
+    "file": "04_Ambientes_Virtuais_de_Aprendizagem_Orientacao_V3.mbz",
     "short": "EDUTEC-04-ORIENTACAO",
-    "edicao": "04-orientacao-v2",
+    "edicao": "04-orientacao-v3",
     "rotulosNaAba": true,
     "numero": 4,
     "oferta": "2027-01"
