@@ -437,6 +437,13 @@ body {overflow-wrap:break-word}
 .audioBar {display:flex;flex-wrap:wrap;align-items:center;background:#fbf5e9;border-top:1px solid var(--line)}
 .audioBar a {font-weight:650}
 #playStatus {color:var(--wine);padding:0 var(--pad)}
+#playStatus:empty {display:none}
+@media(max-width:760px), (pointer:coarse) and (max-height:540px) and (orientation:landscape){
+ .audioBar .audiobook {flex:1 1 100%;min-width:0;margin-inline:0}
+ .audioBar .audiobook audio {display:block;width:100%;max-width:none}
+ .audioBar .audiobook summary,.audioBar .audiobook a {padding-inline:var(--pad)}
+ .audioBar .audiobook a {display:block;width:fit-content}
+}
 @media(max-width:760px){
  .dayKeys,.knowledgeGrid .records {grid-template-columns:1fr 1fr}
  .dayKeys button,.switches button {padding:.5rem .35rem;font-size:.87rem}
