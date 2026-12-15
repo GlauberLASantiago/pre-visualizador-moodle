@@ -390,6 +390,29 @@ body {overflow-wrap:break-word}
 .scene .original,.bios,.callout,.quote {overflow-wrap:anywhere}
 .original.references,.bios {width:min(100%,78ch);margin:auto}
 .references p {font-size:.96rem;padding-bottom:.9rem;border-bottom:1px solid var(--line)}
+dialog.drawer {padding-top:0}
+dialog.drawer .dialogBar {position:sticky;top:0;z-index:1;background:var(--paper);padding-top:1rem}
+.contents button {scroll-margin-top:5rem}
+.contents .participationEntry {margin-block:.35rem;padding-block:.85rem;background:#f4e3dc;border-left:.28rem solid var(--wine);color:var(--wine);font-weight:700}
+.contents .participationEntry b {background:var(--wine)}
+.contents .participationEntry:is(:hover,[aria-current]) {background:var(--wine);color:var(--paper)}
+.contents .participationEntry:is(:hover,[aria-current]) b {color:var(--wine);background:var(--paper)}
+.participationPanel {display:grid;grid-template-columns:1fr 1.6fr;align-items:stretch;margin:clamp(.5rem,3vh,2rem) auto;width:min(100%,53rem);border-radius:1.1rem;box-shadow:0 5px 0 #e2d2b9;border:1px solid var(--line);background:var(--paper);animation:lift .4s both}
+.participationCount {display:grid;justify-items:center;align-content:center;gap:.85rem;text-align:center;background:var(--wine);color:var(--paper);border-radius:1.05rem 0 0 1.05rem;padding:1.6rem 1rem;font-weight:600}
+.scoreRing {width:9.5rem;aspect-ratio:1;position:relative;display:grid;place-items:center;font:2rem Georgia,serif}
+.scoreRing svg {position:absolute;inset:0;width:100%;stroke:#ffffff40}
+#scoreArc {stroke:#ffcf76}
+.participationCopy {padding:clamp(1.35rem,3vw,3rem);align-self:center}
+.participationCopy h2 span:first-child {color:#a46515}
+.participationCopy p {margin:1rem 0 1.4rem}
+@media(max-width:760px){
+ .participationPanel {grid-template-columns:1fr;margin:0 auto}
+ .participationCount {display:flex;justify-content:center;padding:.8rem;border-radius:1.05rem 1.05rem 0 0;text-align:left}
+ .participationCount>span {max-width:12ch;align-self:center;line-height:1.3}
+ .scoreRing {width:5.6rem;flex:none;font-size:1.25rem}
+ .participationCopy {padding:1.2rem 1rem 1.5rem}
+ .participationCopy #review {width:100%}
+}
 .original a {font-weight:600}
 .logoBook {display:block;max-width:min(12rem,65%);max-height:6rem;object-fit:contain;margin:1rem auto}
 .bios summary,.original summary {font-weight:650;color:var(--wine);padding:.8rem 0;border-top:1px solid var(--line)}
@@ -555,7 +578,28 @@ body {overflow-wrap:break-word}
     <div class="intro"><h1>1.6. Usar IA sem perder a autoria do percurso</h1><div data-guide="Quais decisões permanecem com quem assina o trabalho?"></div></div><div class="original" data-block="67"><button class="listen" data-src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-20/audio/cc66dfe3fcebfc80eb1e99b5.mp3">Ouvir texto</button><p>A IA generativa pode apoiar tarefas delimitadas, como propor maneiras de organizar notas, identificar passagens pouco claras ou sugerir termos de busca. Seu uso precisa estar ligado ao que o autor consegue conferir. Um assistente pode indicar que duas seções parecem repetidas; cabe a quem conhece o trabalho decidir se existe repetição desnecessária ou se as passagens cumprem funções distintas. A resposta pode ser útil e ainda conter equívocos. Na síntese reflexiva, esse cuidado é decisivo: nenhuma ferramenta pode relatar, no lugar do estudante, o que ele viveu ou aprendeu. Um texto gerado pode inventar uma experiência convincente que não ocorreu. A assistência pode ajudar a revisar a redação de um relato verdadeiro, mas a seleção da experiência e a interpretação de sua importância pertencem ao autor. Já em uma pesquisa, não se pode apresentar dados ou resultados gerados como se tivessem sido coletados.</p><p>As orientações da UNESCO para IA generativa na educação e na pesquisa destacam a ação humana, a privacidade e a necessidade de avaliar os usos pretendidos (Miao; Holmes, 2023). Na prática do TCC, isso implica não enviar dados identificáveis ou materiais confidenciais a um serviço sem as condições institucionais adequadas. Também implica abrir as fontes sugeridas e conferir cada informação utilizada. Uma referência inexistente compromete o argumento, mesmo quando sua aparência bibliográfica é correta.</p></div></section><section hidden class="scene quiz" data-title="Uma referência sugerida por IA" data-tip="A primeira resposta vale um ponto de participação. Depois, você pode testar a outra alternativa." data-question="2">
     <div class="intro"><h1>Uma referência sugerida por IA</h1><div data-guide="Uma ferramenta sugeriu um artigo para o trabalho de Joana. O que ela deve fazer antes de citá-lo?"></div></div><div class="work"></div></section><section hidden class="scene" data-title="Como registrar o uso de IA" data-tip="Procure a finalidade do uso e a revisão realizada pelo autor.">
     <div class="intro"><h1>Como registrar o uso de IA</h1><div data-guide="Veja como tornar compreensível a participação da ferramenta."></div></div><div class="original" data-block="70"><button class="listen" data-src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-20/audio/b4df97bb6cb33db3facbd7c4.mp3">Ouvir texto</button><p>O registro do uso ajuda a tornar essa assistência compreensível. Pode indicar a ferramenta, a data, a finalidade e a verificação realizada. A formulação “assistência na revisão de clareza da introdução, com conferência de todas as alterações” delimita uma contribuição. Uma declaração genérica não substitui esse esclarecimento. As regras do curso, da instituição e, quando houver publicação, do periódico precisam ser observadas. Uma declaração ilustrativa é: “Utilizei [nome da ferramenta] para [finalidade delimitada], em [período ou versão, se pertinente]. Examinei e revisei as sugestões, conferi as fontes empregadas e assumo a responsabilidade pelo texto final”. Em pesquisas, descreva também eventual apoio ao tratamento ou à análise, os procedimentos de verificação e os cuidados com os dados. Adapte a declaração ao uso real e às regras do curso; não declare operações que não realizou.</p><p>Quem optar pela síntese reflexiva encontrará na Unidade 2 os fundamentos e as orientações para sua elaboração. Quem escolher o artigo científico encontrará nas seções 3.1 a 3.4 as orientações específicas para o desenvolvimento da investigação. A seção 3.3, sobre ética, direitos autorais e proteção de dados, e as seções 3.5 a 3.8, sobre autoria, revisão, apresentação, entrega e continuidade do trabalho, são pertinentes aos dois formatos, consideradas suas especificidades. Ao final do livro, encontram-se também modelos de planejamento e materiais de apoio à elaboração e à conferência do trabalho.</p></div></section><section hidden class="scene" data-title="Referências da unidade" data-tip="Os links das obras abrem em uma nova aba.">
-    <div class="intro"><h1>Referências da unidade</h1><div data-guide="Consulte as obras citadas nesta unidade."></div></div><div class="original references"><p>EDUTEC — ESPECIALIZAÇÃO EM EDUCAÇÃO E TECNOLOGIAS. Desenvolvimento do Projeto Integrador: orientações sobre a síntese reflexiva e o artigo científico. São Carlos: EduTec/UFSCar, [s.d.]. Material interno do ambiente virtual fornecido pela coordenação.</p><p>MIAO, Fengchun; HOLMES, Wayne. Guidance for generative AI in education and research. Paris: UNESCO, 2023. <a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research" target="_blank" rel="noopener">Publicação de acesso aberto</a>. Acesso em: 21 nov. 2026.</p><p>MILL, Daniel. Estudante virtual. In: MILL, Daniel (org.). Dicionário crítico de educação e tecnologias e de educação a distância. Campinas: Papirus, 2018. p. 246–251.</p><p>PRODANOV, Cleber Cristiano; FREITAS, Ernani Cesar de. Metodologia do trabalho científico: métodos e técnicas da pesquisa e do trabalho acadêmico. 2. ed. Novo Hamburgo: Feevale, 2013. <a href="https://www.feevale.br/institucional/editora-feevale/metodologia-do-trabalho-cientifico---2-edicao" target="_blank" rel="noopener">Livro de acesso aberto</a>. Acesso em: 21 nov. 2026.</p><p>UFSCar — UNIVERSIDADE FEDERAL DE SÃO CARLOS. Projeto Pedagógico de Curso: Especialização em Educação e Tecnologias. Versão atualizada em 25 de março de 2026. São Carlos: UFSCar, 2026. Documento institucional fornecido pela coordenação.</p><p>ZOTERO. The basics. [S.l.], [s.d.]. <a href="https://www.zotero.org/support/quick_start_guide" target="_blank" rel="noopener">Documentação oficial</a>. Acesso em: 21 nov. 2026.</p></div><div class="endNote"><h2>Sua participação na unidade</h2><p id="summary"></p><button class="raised organization" id="review">Rever as perguntas</button></div>
+    <div class="intro"><h1>Referências da unidade</h1><div data-guide="Consulte as obras citadas nesta unidade."></div></div><div class="original references"><p>EDUTEC — ESPECIALIZAÇÃO EM EDUCAÇÃO E TECNOLOGIAS. Desenvolvimento do Projeto Integrador: orientações sobre a síntese reflexiva e o artigo científico. São Carlos: EduTec/UFSCar, [s.d.]. Material interno do ambiente virtual fornecido pela coordenação.</p><p>MIAO, Fengchun; HOLMES, Wayne. Guidance for generative AI in education and research. Paris: UNESCO, 2023. <a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research" target="_blank" rel="noopener">Publicação de acesso aberto</a>. Acesso em: 21 nov. 2026.</p><p>MILL, Daniel. Estudante virtual. In: MILL, Daniel (org.). Dicionário crítico de educação e tecnologias e de educação a distância. Campinas: Papirus, 2018. p. 246–251.</p><p>PRODANOV, Cleber Cristiano; FREITAS, Ernani Cesar de. Metodologia do trabalho científico: métodos e técnicas da pesquisa e do trabalho acadêmico. 2. ed. Novo Hamburgo: Feevale, 2013. <a href="https://www.feevale.br/institucional/editora-feevale/metodologia-do-trabalho-cientifico---2-edicao" target="_blank" rel="noopener">Livro de acesso aberto</a>. Acesso em: 21 nov. 2026.</p><p>UFSCar — UNIVERSIDADE FEDERAL DE SÃO CARLOS. Projeto Pedagógico de Curso: Especialização em Educação e Tecnologias. Versão atualizada em 25 de março de 2026. São Carlos: UFSCar, 2026. Documento institucional fornecido pela coordenação.</p><p>ZOTERO. The basics. [S.l.], [s.d.]. <a href="https://www.zotero.org/support/quick_start_guide" target="_blank" rel="noopener">Documentação oficial</a>. Acesso em: 21 nov. 2026.</p></div></section><section hidden class="scene participation" data-title="Sua participação na unidade" data-tip="Na lista de perguntas, o sinal de confirmação indica quais você já respondeu. Você pode mudar de alternativa para comparar as explicações.">
+  <div class="intro">
+    <h1>Sua participação na unidade</h1>
+    <div data-guide="Quer retomar alguma pergunta? Escolha “Rever as perguntas” e selecione a que você quer abrir."></div>
+  </div>
+  <div class="participationPanel">
+    <div class="participationCount">
+      <div class="scoreRing">
+        <svg aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke-width="8" stroke-linecap="round">
+          <circle cx="60" cy="60" r="54"/>
+          <circle id="scoreArc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+        </svg>
+        <span id="answeredCount"></span>
+      </div>
+      <span>perguntas respondidas</span>
+    </div>
+    <div class="participationCopy">
+      <h2><span aria-hidden="true">★</span> <span id="summary"></span></h2>
+      <p>Você ganha um ponto na primeira resposta a cada pergunta, mesmo se errar. Esses pontos não contam para a nota nem para a frequência.</p>
+      <button class="raised organization" id="review">Rever as perguntas</button>
+    </div>
+  </div>
 </section></div>
 </main>
 <div class="audioBar"><details class="audiobook"><summary>Audiolivro da Unidade 1</summary>
@@ -639,6 +683,14 @@ try {
     Object.assign(state,{last:0,visited:[],answers:{},opened:[],scale:0,moment:0},saved?JSON.parse(saved):{});
   }
 } catch {}
+// As posições salvas antes da nova tela ainda apontam para a ordem antiga.
+const participationIndex=pages.findIndex(page=>page.classList.contains('participation'));
+if(participationIndex>=0 && !state.withParticipation){
+  const updateIndex=i=>i>=participationIndex?i+1:i;
+  state.last=updateIndex(state.last);
+  state.visited=state.visited.map(updateIndex);
+  state.withParticipation=true;
+}
 function saveSession(value){
   if(!connected) return;
   try {
@@ -695,7 +747,14 @@ function showScore() {
   const total = questions.filter((q,i)=>i in state.answers).length;
   $('points').textContent = '★ '+total+'/3';
   $('points').setAttribute('aria-label','Participação: '+total+' de 3 pontos. Ver perguntas');
-  $('summary').textContent = 'Você respondeu a '+total+' de 3 perguntas e recebeu '+total+(total===1?' ponto.':' pontos.');
+  if ($('answeredCount')) {
+    $('answeredCount').textContent = total+' de '+questions.length;
+    $('scoreArc').setAttribute('stroke-dasharray',100*total/questions.length+' 100');
+    $('scoreArc').style.visibility = total?'visible':'hidden';
+    $('summary').textContent = total+(total===1?' ponto':' pontos')+' de participação';
+  } else {
+    $('summary').textContent = 'Você respondeu a '+total+' de 3 perguntas e recebeu '+total+(total===1?' ponto.':' pontos.');
+  }
 }
 function go(i) {
   $('popup').close();
@@ -711,11 +770,13 @@ function contents(onlyQuestions) {
     if (onlyQuestions && id===undefined) return;
     const checked = onlyQuestions?id in state.answers:state.visited.includes(i);
     const button = action(page.dataset.title,()=>go(i));
+    if (page.classList.contains('participation')) button.classList.add('participationEntry');
     button.prepend(el('b',checked?'✓':String(i+1)));
     if (i===current) button.setAttribute('aria-current','page');
     list.append(button);
   });
   modal(onlyQuestions?'Sua participação':'Sumário · Unidade 1',list,'drawer');
+  list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
 }
 $('points').onclick = $('review').onclick = ()=>contents(true);
 $('menu').onclick = ()=>contents(false);

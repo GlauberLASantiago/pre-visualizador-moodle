@@ -390,6 +390,29 @@ body {overflow-wrap:break-word}
 .scene .original,.bios,.callout,.quote {overflow-wrap:anywhere}
 .original.references,.bios {width:min(100%,78ch);margin:auto}
 .references p {font-size:.96rem;padding-bottom:.9rem;border-bottom:1px solid var(--line)}
+dialog.drawer {padding-top:0}
+dialog.drawer .dialogBar {position:sticky;top:0;z-index:1;background:var(--paper);padding-top:1rem}
+.contents button {scroll-margin-top:5rem}
+.contents .participationEntry {margin-block:.35rem;padding-block:.85rem;background:#f4e3dc;border-left:.28rem solid var(--wine);color:var(--wine);font-weight:700}
+.contents .participationEntry b {background:var(--wine)}
+.contents .participationEntry:is(:hover,[aria-current]) {background:var(--wine);color:var(--paper)}
+.contents .participationEntry:is(:hover,[aria-current]) b {color:var(--wine);background:var(--paper)}
+.participationPanel {display:grid;grid-template-columns:1fr 1.6fr;align-items:stretch;margin:clamp(.5rem,3vh,2rem) auto;width:min(100%,53rem);border-radius:1.1rem;box-shadow:0 5px 0 #e2d2b9;border:1px solid var(--line);background:var(--paper);animation:lift .4s both}
+.participationCount {display:grid;justify-items:center;align-content:center;gap:.85rem;text-align:center;background:var(--wine);color:var(--paper);border-radius:1.05rem 0 0 1.05rem;padding:1.6rem 1rem;font-weight:600}
+.scoreRing {width:9.5rem;aspect-ratio:1;position:relative;display:grid;place-items:center;font:2rem Georgia,serif}
+.scoreRing svg {position:absolute;inset:0;width:100%;stroke:#ffffff40}
+#scoreArc {stroke:#ffcf76}
+.participationCopy {padding:clamp(1.35rem,3vw,3rem);align-self:center}
+.participationCopy h2 span:first-child {color:#a46515}
+.participationCopy p {margin:1rem 0 1.4rem}
+@media(max-width:760px){
+ .participationPanel {grid-template-columns:1fr;margin:0 auto}
+ .participationCount {display:flex;justify-content:center;padding:.8rem;border-radius:1.05rem 1.05rem 0 0;text-align:left}
+ .participationCount>span {max-width:12ch;align-self:center;line-height:1.3}
+ .scoreRing {width:5.6rem;flex:none;font-size:1.25rem}
+ .participationCopy {padding:1.2rem 1rem 1.5rem}
+ .participationCopy #review {width:100%}
+}
 .original a {font-weight:600}
 .logoBook {display:block;max-width:min(12rem,65%);max-height:6rem;object-fit:contain;margin:1rem auto}
 .bios summary,.original summary {font-weight:650;color:var(--wine);padding:.8rem 0;border-top:1px solid var(--line)}
@@ -558,7 +581,28 @@ body {overflow-wrap:break-word}
     <div class="intro"><h1>Uma decisão compartilhada</h1><div data-guide="Procure a contribuição que muda uma escolha inicial."></div></div><div class="original" data-block="141"><button class="listen" data-src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-89/audio/8fa924bdb844c378dff37441.mp3">Ouvir texto</button><p>Na organização dessa experiência, uma decisão inicialmente compreendida como técnica pode adquirir significados pedagógicos, culturais e institucionais. A escolha de um vídeo como principal recurso, por exemplo, pode levar à discussão sobre a linguagem utilizada, os conhecimentos prévios do público, as condições de conexão, as alternativas de acessibilidade e as formas de mediação. A interlocução pode modificar tanto o recurso inicialmente proposto quanto a compreensão dos objetivos educacionais.</p><p>O resultado formativo desse processo está também no que cada participante passa a compreender: novas relações entre conhecimentos, critérios de decisão e possibilidades de atuação. Quem produz um vídeo pode reconhecer dificuldades de utilização em uma turma com conexão instável; quem acompanha os estudantes pode descobrir que uma alteração de linguagem exige decisões de roteiro e direitos de uso. Aprender com a diversidade formativa significa incorporar essas relações à própria formação, independentemente do aprofundamento temático escolhido.</p></div></section><section hidden class="scene" data-title="Condições para participar" data-tip="Considere os horários e as formas de contribuição.">
     <div class="intro"><h1>Condições para participar</h1><div data-guide="O que favorece a participação de pessoas com rotinas diferentes?"></div></div><div class="original" data-block="143"><button class="listen" data-src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-89/audio/e677bba9974e17a6a3e220a7.mp3">Ouvir texto</button><p>Para tornar possível esse aprendizado, a participação entre habilitações depende da organização da oferta. Horários, acessibilidade dos espaços, formação dos grupos e possibilidades de acompanhamento influenciam quem consegue dialogar com quem. Seria inadequado presumir que os estudantes terão esse contato apenas porque pertencem ao mesmo curso. O e-book ajuda a compreender sua relevância; as condições concretas de encontro são construídas no ambiente de aprendizagem e nas relações institucionais.</p><p>Também pode haver assimetrias de reconhecimento. Uma solução com aparência tecnológica pode receber mais atenção do que uma observação sobre a vida do público; a familiaridade com determinados termos pode ser tomada como prova de maior conhecimento. O diálogo exige examinar o conteúdo das contribuições e seus fundamentos. Às vezes, uma informação apresentada em linguagem simples muda uma decisão que parecia tecnicamente resolvida.</p><p>A formação profissional se amplia quando encontramos condições para compartilhar conhecimentos, examinar perspectivas diferentes e construir compreensões coletivamente. A colaboração, a integração de saberes e a participação em comunidades de aprendizagem favorecem esse desenvolvimento. A diversidade formativa do EduTec constitui uma oportunidade para viver essas relações de aprendizagem. Na próxima unidade, discutiremos como mobilizar essa formação em uma atuação crítica, criativa e responsável na cultura digital.</p></div></section><section hidden class="scene" data-title="Aprender com outras pessoas" data-tip="Você pode guardar essa reflexão para si e seguir quando quiser.">
     <div class="intro"><h1>Aprender com outras pessoas</h1><div data-guide="Uma pausa para relacionar a leitura com sua experiência."></div></div><aside class="callout"><button class="listen" data-src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-89/audio/51ccc4f1858745758b284b34.mp3">Ouvir texto</button><strong><strong>Para refletir...</strong></strong><p><em>Que contribuições dos colegas ampliaram minha compreensão sobre a formação ou a atuação profissional? O que posso oferecer aos outros a partir dos conhecimentos que construí? Que possibilidades de colaboração consigo reconhecer?</em></p></aside></section><section hidden class="scene" data-title="Referências da unidade" data-tip="Os links das obras abrem em uma nova aba.">
-    <div class="intro"><h1>Referências da unidade</h1><div data-guide="Consulte as obras citadas nesta unidade."></div></div><div class="original references"><p>DAMIANI, Magda Floriana. Entendendo o trabalho colaborativo em educação e revelando seus benefícios. <strong>Educar em Revista</strong>, Curitiba, n. 31, p. 213–230, 2008. DOI: <a href="https://doi.org/10.1590/S0104-40602008000100013?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.1590/S0104-40602008000100013</a>. Disponível em: <a href="https://revistas.ufpr.br/educar/article/view/12795?utm_source=chatgpt.com" target="_blank" rel="noopener">https://revistas.ufpr.br/educar/article/view/12795</a>. Acesso em: 12 dez. 2026.</p><p>FREIRE, Paulo. <strong>Pedagogia da autonomia</strong>: saberes necessários à prática educativa. 25. ed. São Paulo: Paz e Terra, 2002. Disponível em: <a href="https://www.gepec.ufscar.br/publicacoes/livros-e-colecoes/paulo-freire/pedagogia-da-autonomia.pdf?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.gepec.ufscar.br/publicacoes/livros-e-colecoes/paulo-freire/pedagogia-da-autonomia.pdf</a>. Acesso em: 20 nov. 2026.</p><p>FREITAS, Lima de; MORIN, Edgar; NICOLESCU, Basarab (comissão de redação). <strong>Carta da Transdisciplinaridade</strong>. Convento da Arrábida, Portugal: Primeiro Congresso Mundial da Transdisciplinaridade, 1994. Disponível em: <a href="https://www.ciret-transdisciplinarity.org/chart.php?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.ciret-transdisciplinarity.org/chart.php</a>. Acesso em: 20 nov. 2026.</p><p>PANADERO, Ernesto. A review of self-regulated learning: six models and four directions for research. <strong>Frontiers</strong><strong> in </strong><strong>Psychology</strong>, v. 8, art. 422, 2017. DOI: <a href="https://doi.org/10.3389/fpsyg.2017.00422?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.3389/fpsyg.2017.00422</a>. Disponível em: <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00422/full?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00422/full</a>. Acesso em: 20 nov. 2026.</p><p>POMBO, Olga. Interdisciplinaridade e integração dos saberes. <strong>Liinc</strong><strong> em Revista</strong>, v. 1, n. 1, p. 3–15, 2005. DOI: <a href="https://doi.org/10.18617/liinc.v1i1.186?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.18617/liinc.v1i1.186</a>. Disponível em: <a href="https://revista.ibict.br/liinc/article/view/3082?utm_source=chatgpt.com" target="_blank" rel="noopener">https://revista.ibict.br/liinc/article/view/3082</a>. Acesso em: 20 nov. 2026.</p><p>THIESEN, Juares da Silva. A interdisciplinaridade como um movimento articulador no processo ensino-aprendizagem. <strong>Revista Brasileira de Educação</strong>, v. 13, n. 39, p. 545–554, 2008. DOI: <a href="https://doi.org/10.1590/S1413-24782008000300010?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.1590/S1413-24782008000300010</a>. Disponível em: <a href="https://www.scielo.br/j/rbedu/a/swDcnzst9SVpJvpx6tGYmFr/?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.scielo.br/j/rbedu/a/swDcnzst9SVpJvpx6tGYmFr/</a>. Acesso em: 20 nov. 2026.</p><p>UNIVERSIDADE FEDERAL DE SÃO CARLOS (UFSCar). <strong>Projeto Pedagógico de Curso</strong>: Especialização em Educação e Tecnologias. Versão atualizada em 25 de março de 2026. São Carlos: UFSCar, 2026. Documento institucional.</p><p>WENGER-TRAYNER, Etienne; WENGER-TRAYNER, Beverly. <strong>Communities</strong><strong> </strong><strong>of</strong><strong> </strong><strong>practice</strong>: a brief introduction. Wenger-Trayner, 2015. Disponível em: <a href="https://se4n.org/papers/wenger-trayner-cop.pdf?utm_source=chatgpt.com" target="_blank" rel="noopener">https://se4n.org/papers/wenger-trayner-cop.pdf</a>. Acesso em: 20 nov. 2026.</p></div><div class="endNote"><h2>Sua participação na unidade</h2><p id="summary"></p><button class="raised organization" id="review">Rever as perguntas</button></div>
+    <div class="intro"><h1>Referências da unidade</h1><div data-guide="Consulte as obras citadas nesta unidade."></div></div><div class="original references"><p>DAMIANI, Magda Floriana. Entendendo o trabalho colaborativo em educação e revelando seus benefícios. <strong>Educar em Revista</strong>, Curitiba, n. 31, p. 213–230, 2008. DOI: <a href="https://doi.org/10.1590/S0104-40602008000100013?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.1590/S0104-40602008000100013</a>. Disponível em: <a href="https://revistas.ufpr.br/educar/article/view/12795?utm_source=chatgpt.com" target="_blank" rel="noopener">https://revistas.ufpr.br/educar/article/view/12795</a>. Acesso em: 12 dez. 2026.</p><p>FREIRE, Paulo. <strong>Pedagogia da autonomia</strong>: saberes necessários à prática educativa. 25. ed. São Paulo: Paz e Terra, 2002. Disponível em: <a href="https://www.gepec.ufscar.br/publicacoes/livros-e-colecoes/paulo-freire/pedagogia-da-autonomia.pdf?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.gepec.ufscar.br/publicacoes/livros-e-colecoes/paulo-freire/pedagogia-da-autonomia.pdf</a>. Acesso em: 20 nov. 2026.</p><p>FREITAS, Lima de; MORIN, Edgar; NICOLESCU, Basarab (comissão de redação). <strong>Carta da Transdisciplinaridade</strong>. Convento da Arrábida, Portugal: Primeiro Congresso Mundial da Transdisciplinaridade, 1994. Disponível em: <a href="https://www.ciret-transdisciplinarity.org/chart.php?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.ciret-transdisciplinarity.org/chart.php</a>. Acesso em: 20 nov. 2026.</p><p>PANADERO, Ernesto. A review of self-regulated learning: six models and four directions for research. <strong>Frontiers</strong><strong> in </strong><strong>Psychology</strong>, v. 8, art. 422, 2017. DOI: <a href="https://doi.org/10.3389/fpsyg.2017.00422?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.3389/fpsyg.2017.00422</a>. Disponível em: <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00422/full?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00422/full</a>. Acesso em: 20 nov. 2026.</p><p>POMBO, Olga. Interdisciplinaridade e integração dos saberes. <strong>Liinc</strong><strong> em Revista</strong>, v. 1, n. 1, p. 3–15, 2005. DOI: <a href="https://doi.org/10.18617/liinc.v1i1.186?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.18617/liinc.v1i1.186</a>. Disponível em: <a href="https://revista.ibict.br/liinc/article/view/3082?utm_source=chatgpt.com" target="_blank" rel="noopener">https://revista.ibict.br/liinc/article/view/3082</a>. Acesso em: 20 nov. 2026.</p><p>THIESEN, Juares da Silva. A interdisciplinaridade como um movimento articulador no processo ensino-aprendizagem. <strong>Revista Brasileira de Educação</strong>, v. 13, n. 39, p. 545–554, 2008. DOI: <a href="https://doi.org/10.1590/S1413-24782008000300010?utm_source=chatgpt.com" target="_blank" rel="noopener">https://doi.org/10.1590/S1413-24782008000300010</a>. Disponível em: <a href="https://www.scielo.br/j/rbedu/a/swDcnzst9SVpJvpx6tGYmFr/?utm_source=chatgpt.com" target="_blank" rel="noopener">https://www.scielo.br/j/rbedu/a/swDcnzst9SVpJvpx6tGYmFr/</a>. Acesso em: 20 nov. 2026.</p><p>UNIVERSIDADE FEDERAL DE SÃO CARLOS (UFSCar). <strong>Projeto Pedagógico de Curso</strong>: Especialização em Educação e Tecnologias. Versão atualizada em 25 de março de 2026. São Carlos: UFSCar, 2026. Documento institucional.</p><p>WENGER-TRAYNER, Etienne; WENGER-TRAYNER, Beverly. <strong>Communities</strong><strong> </strong><strong>of</strong><strong> </strong><strong>practice</strong>: a brief introduction. Wenger-Trayner, 2015. Disponível em: <a href="https://se4n.org/papers/wenger-trayner-cop.pdf?utm_source=chatgpt.com" target="_blank" rel="noopener">https://se4n.org/papers/wenger-trayner-cop.pdf</a>. Acesso em: 20 nov. 2026.</p></div></section><section hidden class="scene participation" data-title="Sua participação na unidade" data-tip="Na lista de perguntas, o sinal de confirmação indica quais você já respondeu. Você pode mudar de alternativa para comparar as explicações.">
+  <div class="intro">
+    <h1>Sua participação na unidade</h1>
+    <div data-guide="Quer retomar alguma pergunta? Escolha “Rever as perguntas” e selecione a que você quer abrir."></div>
+  </div>
+  <div class="participationPanel">
+    <div class="participationCount">
+      <div class="scoreRing">
+        <svg aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke-width="8" stroke-linecap="round">
+          <circle cx="60" cy="60" r="54"/>
+          <circle id="scoreArc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+        </svg>
+        <span id="answeredCount"></span>
+      </div>
+      <span>perguntas respondidas</span>
+    </div>
+    <div class="participationCopy">
+      <h2><span aria-hidden="true">★</span> <span id="summary"></span></h2>
+      <p>Você ganha um ponto na primeira resposta a cada pergunta, mesmo se errar. Esses pontos não contam para a nota nem para a frequência.</p>
+      <button class="raised organization" id="review">Rever as perguntas</button>
+    </div>
+  </div>
 </section></div>
 </main>
 <div class="audioBar"><details class="audiobook"><summary>Audiolivro da Unidade 2</summary>
@@ -642,6 +686,14 @@ try {
     Object.assign(state,{last:0,visited:[],answers:{},opened:[],scale:0,moment:0},saved?JSON.parse(saved):{});
   }
 } catch {}
+// As posições salvas antes da nova tela ainda apontam para a ordem antiga.
+const participationIndex=pages.findIndex(page=>page.classList.contains('participation'));
+if(participationIndex>=0 && !state.withParticipation){
+  const updateIndex=i=>i>=participationIndex?i+1:i;
+  state.last=updateIndex(state.last);
+  state.visited=state.visited.map(updateIndex);
+  state.withParticipation=true;
+}
 function saveSession(value){
   if(!connected) return;
   try {
@@ -698,7 +750,14 @@ function showScore() {
   const total = questions.filter((q,i)=>i in state.answers).length;
   $('points').textContent = '★ '+total+'/3';
   $('points').setAttribute('aria-label','Participação: '+total+' de 3 pontos. Ver perguntas');
-  $('summary').textContent = 'Você respondeu a '+total+' de 3 perguntas e recebeu '+total+(total===1?' ponto.':' pontos.');
+  if ($('answeredCount')) {
+    $('answeredCount').textContent = total+' de '+questions.length;
+    $('scoreArc').setAttribute('stroke-dasharray',100*total/questions.length+' 100');
+    $('scoreArc').style.visibility = total?'visible':'hidden';
+    $('summary').textContent = total+(total===1?' ponto':' pontos')+' de participação';
+  } else {
+    $('summary').textContent = 'Você respondeu a '+total+' de 3 perguntas e recebeu '+total+(total===1?' ponto.':' pontos.');
+  }
 }
 function go(i) {
   $('popup').close();
@@ -714,11 +773,13 @@ function contents(onlyQuestions) {
     if (onlyQuestions && id===undefined) return;
     const checked = onlyQuestions?id in state.answers:state.visited.includes(i);
     const button = action(page.dataset.title,()=>go(i));
+    if (page.classList.contains('participation')) button.classList.add('participationEntry');
     button.prepend(el('b',checked?'✓':String(i+1)));
     if (i===current) button.setAttribute('aria-current','page');
     list.append(button);
   });
   modal(onlyQuestions?'Sua participação':'Sumário · Unidade 2',list,'drawer');
+  list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
 }
 $('points').onclick = $('review').onclick = ()=>contents(true);
 $('menu').onclick = ()=>contents(false);

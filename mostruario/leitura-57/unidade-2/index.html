@@ -390,6 +390,29 @@ body {overflow-wrap:break-word}
 .scene .original,.bios,.callout,.quote {overflow-wrap:anywhere}
 .original.references,.bios {width:min(100%,78ch);margin:auto}
 .references p {font-size:.96rem;padding-bottom:.9rem;border-bottom:1px solid var(--line)}
+dialog.drawer {padding-top:0}
+dialog.drawer .dialogBar {position:sticky;top:0;z-index:1;background:var(--paper);padding-top:1rem}
+.contents button {scroll-margin-top:5rem}
+.contents .participationEntry {margin-block:.35rem;padding-block:.85rem;background:#f4e3dc;border-left:.28rem solid var(--wine);color:var(--wine);font-weight:700}
+.contents .participationEntry b {background:var(--wine)}
+.contents .participationEntry:is(:hover,[aria-current]) {background:var(--wine);color:var(--paper)}
+.contents .participationEntry:is(:hover,[aria-current]) b {color:var(--wine);background:var(--paper)}
+.participationPanel {display:grid;grid-template-columns:1fr 1.6fr;align-items:stretch;margin:clamp(.5rem,3vh,2rem) auto;width:min(100%,53rem);border-radius:1.1rem;box-shadow:0 5px 0 #e2d2b9;border:1px solid var(--line);background:var(--paper);animation:lift .4s both}
+.participationCount {display:grid;justify-items:center;align-content:center;gap:.85rem;text-align:center;background:var(--wine);color:var(--paper);border-radius:1.05rem 0 0 1.05rem;padding:1.6rem 1rem;font-weight:600}
+.scoreRing {width:9.5rem;aspect-ratio:1;position:relative;display:grid;place-items:center;font:2rem Georgia,serif}
+.scoreRing svg {position:absolute;inset:0;width:100%;stroke:#ffffff40}
+#scoreArc {stroke:#ffcf76}
+.participationCopy {padding:clamp(1.35rem,3vw,3rem);align-self:center}
+.participationCopy h2 span:first-child {color:#a46515}
+.participationCopy p {margin:1rem 0 1.4rem}
+@media(max-width:760px){
+ .participationPanel {grid-template-columns:1fr;margin:0 auto}
+ .participationCount {display:flex;justify-content:center;padding:.8rem;border-radius:1.05rem 1.05rem 0 0;text-align:left}
+ .participationCount>span {max-width:12ch;align-self:center;line-height:1.3}
+ .scoreRing {width:5.6rem;flex:none;font-size:1.25rem}
+ .participationCopy {padding:1.2rem 1rem 1.5rem}
+ .participationCopy #review {width:100%}
+}
 .original a {font-weight:600}
 .logoBook {display:block;max-width:min(12rem,65%);max-height:6rem;object-fit:contain;margin:1rem auto}
 .bios summary,.original summary {font-weight:650;color:var(--wine);padding:.8rem 0;border-top:1px solid var(--line)}
@@ -601,7 +624,28 @@ body {overflow-wrap:break-word}
     <div class="intro"><h1>O limite de um relato</h1><div data-guide="O estudante escreveu apenas “Não alterei”. É possível concluir que discordou do critério?"></div></div><div class="work"></div></section><section hidden class="scene" data-title="O que os códigos deixam em aberto" data-tip="Uma fala curta pode admitir mais de uma interpretação.">
     <div class="intro"><h1>O que os códigos deixam em aberto</h1><div data-guide="Como preservar uma dúvida na análise?"></div></div><div class="original" data-block="121"><button class="listen" data-src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-57/audio/21b6ac06a755ba5c59a0a5ee.mp3">Ouvir texto</button><p>Esses códigos são exemplos de leitura, não resultados de uma pesquisa real. Uma interpretação precisa conservar o contexto, examinar casos divergentes e evitar generalizar uma fala isolada para todo o grupo. A integração de fontes pode enriquecer a análise, mas não exige que todas concordem. Um registro de acesso e um relato de estudo podem captar aspectos distintos.</p><p>A IA pode sugerir agrupamentos, fórmulas ou sínteses iniciais, mas o pesquisador deve conferir sua adequação ao material e ao método. Não se pode apresentar registros simulados por IA como depoimentos reais. A análise estatística inferencial, a validação de escalas e os procedimentos especializados de codificação podem ser aprofundados quando necessários, com apoio de literatura e orientação.</p></div></section><section hidden class="scene" data-title="Síntese da unidade 2" data-tip="O sumário permite voltar ao quadro de instrumentos para comparar alternativas.">
     <div class="intro"><h1>Síntese da unidade 2</h1><div data-guide="Retome a relação entre pergunta, fonte e análise."></div></div><div class="original" data-block="123"><button class="listen" data-src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-57/audio/fd42b1e8707df7d5a4c251dc.mp3">Ouvir texto</button><p>As abordagens e os procedimentos metodológicos respondem a finalidades distintas. Pesquisas bibliográficas, documentais e de campo oferecem diferentes fontes e possibilidades de conhecimento. A análise transforma registros em argumentos fundamentados, preservando a origem dos materiais e os limites das conclusões.</p></div></section><section hidden class="scene" data-title="Referências da unidade" data-tip="Pelo sumário, você pode voltar à passagem que deseja conferir.">
-    <div class="intro"><h1>Referências da unidade</h1><div data-guide="Consulte as fontes que sustentam a leitura."></div></div><div class="original references"><p>BRAUN, V.; CLARKE, V. Using thematic analysis in psychology. Qualitative Research in Psychology, v. 3, n. 2, p. 77–101, 2006. <a href="https://doi.org/10.1191/1478088706qp063oa" target="_blank" rel="noopener">https://doi.org/10.1191/1478088706qp063oa</a>.</p><p>CRESWELL, J. W.; CRESWELL, J. D. Research design: qualitative, quantitative, and mixed methods approaches. 5. ed. Los Angeles: SAGE, 2018.</p><p>PAUTASSO, M. Ten simple rules for writing a literature review. PLOS Computational Biology, v. 9, n. 7, e1003149, 2013. <a href="https://doi.org/10.1371/journal.pcbi.1003149" target="_blank" rel="noopener">https://doi.org/10.1371/journal.pcbi.1003149</a>.</p><p>SAMPAIO, R. F.; MANCINI, M. C. Estudos de revisão sistemática: um guia para síntese criteriosa da evidência científica. Revista Brasileira de Fisioterapia, v. 11, n. 1, p. 83–89, 2007. <a href="https://doi.org/10.1590/S1413-35552007000100013" target="_blank" rel="noopener">https://doi.org/10.1590/S1413-35552007000100013</a>.</p></div><div class="endNote"><h2>Sua participação na unidade</h2><p id="summary"></p><button class="raised organization" id="review">Rever as perguntas</button></div>
+    <div class="intro"><h1>Referências da unidade</h1><div data-guide="Consulte as fontes que sustentam a leitura."></div></div><div class="original references"><p>BRAUN, V.; CLARKE, V. Using thematic analysis in psychology. Qualitative Research in Psychology, v. 3, n. 2, p. 77–101, 2006. <a href="https://doi.org/10.1191/1478088706qp063oa" target="_blank" rel="noopener">https://doi.org/10.1191/1478088706qp063oa</a>.</p><p>CRESWELL, J. W.; CRESWELL, J. D. Research design: qualitative, quantitative, and mixed methods approaches. 5. ed. Los Angeles: SAGE, 2018.</p><p>PAUTASSO, M. Ten simple rules for writing a literature review. PLOS Computational Biology, v. 9, n. 7, e1003149, 2013. <a href="https://doi.org/10.1371/journal.pcbi.1003149" target="_blank" rel="noopener">https://doi.org/10.1371/journal.pcbi.1003149</a>.</p><p>SAMPAIO, R. F.; MANCINI, M. C. Estudos de revisão sistemática: um guia para síntese criteriosa da evidência científica. Revista Brasileira de Fisioterapia, v. 11, n. 1, p. 83–89, 2007. <a href="https://doi.org/10.1590/S1413-35552007000100013" target="_blank" rel="noopener">https://doi.org/10.1590/S1413-35552007000100013</a>.</p></div></section><section hidden class="scene participation" data-title="Sua participação na unidade" data-tip="Na lista de perguntas, o sinal de confirmação indica quais você já respondeu. Você pode mudar de alternativa para comparar as explicações.">
+  <div class="intro">
+    <h1>Sua participação na unidade</h1>
+    <div data-guide="Quer retomar alguma pergunta? Escolha “Rever as perguntas” e selecione a que você quer abrir."></div>
+  </div>
+  <div class="participationPanel">
+    <div class="participationCount">
+      <div class="scoreRing">
+        <svg aria-hidden="true" viewBox="0 0 120 120" fill="none" stroke-width="8" stroke-linecap="round">
+          <circle cx="60" cy="60" r="54"/>
+          <circle id="scoreArc" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+        </svg>
+        <span id="answeredCount"></span>
+      </div>
+      <span>perguntas respondidas</span>
+    </div>
+    <div class="participationCopy">
+      <h2><span aria-hidden="true">★</span> <span id="summary"></span></h2>
+      <p>Você ganha um ponto na primeira resposta a cada pergunta, mesmo se errar. Esses pontos não contam para a nota nem para a frequência.</p>
+      <button class="raised organization" id="review">Rever as perguntas</button>
+    </div>
+  </div>
 </section></div>
 </main>
 <div class="audioBar"><details class="audiobook"><summary>Audiolivro da Unidade 2</summary>
@@ -685,6 +729,14 @@ try {
     Object.assign(state,{last:0,visited:[],answers:{},opened:[],scale:0,moment:0},saved?JSON.parse(saved):{});
   }
 } catch {}
+// As posições salvas antes da nova tela ainda apontam para a ordem antiga.
+const participationIndex=pages.findIndex(page=>page.classList.contains('participation'));
+if(participationIndex>=0 && !state.withParticipation){
+  const updateIndex=i=>i>=participationIndex?i+1:i;
+  state.last=updateIndex(state.last);
+  state.visited=state.visited.map(updateIndex);
+  state.withParticipation=true;
+}
 function saveSession(value){
   if(!connected) return;
   try {
@@ -741,7 +793,14 @@ function showScore() {
   const total = questions.filter((q,i)=>i in state.answers).length;
   $('points').textContent = '★ '+total+'/3';
   $('points').setAttribute('aria-label','Participação: '+total+' de 3 pontos. Ver perguntas');
-  $('summary').textContent = 'Você respondeu a '+total+' de 3 perguntas e recebeu '+total+(total===1?' ponto.':' pontos.');
+  if ($('answeredCount')) {
+    $('answeredCount').textContent = total+' de '+questions.length;
+    $('scoreArc').setAttribute('stroke-dasharray',100*total/questions.length+' 100');
+    $('scoreArc').style.visibility = total?'visible':'hidden';
+    $('summary').textContent = total+(total===1?' ponto':' pontos')+' de participação';
+  } else {
+    $('summary').textContent = 'Você respondeu a '+total+' de 3 perguntas e recebeu '+total+(total===1?' ponto.':' pontos.');
+  }
 }
 function go(i) {
   $('popup').close();
@@ -757,11 +816,13 @@ function contents(onlyQuestions) {
     if (onlyQuestions && id===undefined) return;
     const checked = onlyQuestions?id in state.answers:state.visited.includes(i);
     const button = action(page.dataset.title,()=>go(i));
+    if (page.classList.contains('participation')) button.classList.add('participationEntry');
     button.prepend(el('b',checked?'✓':String(i+1)));
     if (i===current) button.setAttribute('aria-current','page');
     list.append(button);
   });
   modal(onlyQuestions?'Sua participação':'Sumário · Unidade 2',list,'drawer');
+  list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
 }
 $('points').onclick = $('review').onclick = ()=>contents(true);
 $('menu').onclick = ()=>contents(false);
