@@ -435,14 +435,13 @@ body {overflow-wrap:break-word}
 .model button:is(:hover,[aria-pressed=true],:focus-visible) {color:white;background:var(--wine);border-radius:1rem}
 .modelNote:not(:empty) {border-left:4px solid var(--green);margin:1rem 0}
 .audioBar {display:flex;flex-wrap:wrap;align-items:center;background:#fbf5e9;border-top:1px solid var(--line)}
-.audioBar a {font-weight:650}
+.audioBar .audiobook {flex:1 1 100%;min-width:0}
+.audioBar .audiobook audio {display:block;width:100%;max-width:none}
 #playStatus {color:var(--wine);padding:0 var(--pad)}
 #playStatus:empty {display:none}
 @media(max-width:760px), (pointer:coarse) and (max-height:540px) and (orientation:landscape){
- .audioBar .audiobook {flex:1 1 100%;min-width:0;margin-inline:0}
- .audioBar .audiobook audio {display:block;width:100%;max-width:none}
- .audioBar .audiobook summary,.audioBar .audiobook a {padding-inline:var(--pad)}
- .audioBar .audiobook a {display:block;width:fit-content}
+ .audioBar .audiobook {margin-inline:0}
+ .audioBar .audiobook summary {padding-inline:var(--pad)}
 }
 @media(max-width:760px){
  .dayKeys,.knowledgeGrid .records {grid-template-columns:1fr 1fr}
@@ -604,7 +603,7 @@ body {overflow-wrap:break-word}
 </main>
 <div class="audioBar"><details class="audiobook"><summary>Audiolivro da Unidade 2</summary>
     <audio id="bookPlayer" preload="none" controls src="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-50/unidade-2/audiolivro.mp3"></audio>
-    <a href="https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-50/unidade-2/audiolivro.mp3" target="_blank" rel="noopener">Abrir MP3 no GitHub ↗</a></details>
+    </details>
     <span id="playStatus" role="status"></span></div><footer><button id="prev">← Anterior</button><div class="progress"><span id="position"></span><div class="meter"><span id="meter"></span></div></div><button id="next">Próxima →</button></footer>
 <dialog id="popup" aria-labelledby="dialogTitle"><div class="dialogBar"><h2 id="dialogTitle"></h2><button id="close" autofocus>Fechar ×</button></div><div id="dialogBody"></div></dialog>
 <script>function avatar(pose='idle') {
