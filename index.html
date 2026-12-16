@@ -1303,8 +1303,10 @@ async function safeFragment(html,files=[],area="",item="") {
       } else if(targetSection) {
         node.href="#";node.dataset.courseActivity="section:"+targetSection.id;
       } else if(related) {
+        const januaryBoard=activeSource==="tpack" && related[0]==="comunidade" &&
+          new URL(path,location.origin).searchParams.get("section")==="1";
         if(edutecCatalog[activeSource]?.rotulosNaAba) {
-          peerLinks.set(related[0],node.textContent.trim() || related[1].title);
+          peerLinks.set(related[0],{title:node.textContent.trim() || related[1].title,januaryBoard});
           if(node.parentElement?.localName==="p" && node.parentElement.textContent.trim()===node.textContent.trim()) node.parentElement.remove();
           else node.replaceWith(document.createTextNode(node.textContent));
           continue;
@@ -1369,9 +1371,9 @@ async function rich(parent,markup,format="1",files=[],area="",item="") {
     });
     parent.append(a);
   }
-  for(const [id,title] of peerLinks) {
+  for(const [id,{title,januaryBoard}] of peerLinks) {
     const a=element("a",title,"action");
-    a.href=courseReviewURL(id);
+    a.href=courseReviewURL(id)+(januaryBoard ? "&etapa=1.2" : "");
     parent.append(a);
   }
   await showLinkedMedia(parent,linked,files,current,area,item);
@@ -2177,6 +2179,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=18"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=19"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
