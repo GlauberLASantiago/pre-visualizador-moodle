@@ -1026,7 +1026,7 @@ async function presentInput(input,id,source,mode) {
   clearPreviewMedia();
   course=next;
   activeSource=source;
-  $("workspace").classList.toggle("tpack33",source==="tpack");
+  $("workspace").classList.toggle("tpack33",source==="tpack" || source==="multiletramentos");
   const catalog=Object.hasOwn(edutecCatalog,source);
   const saved=history.state?.moodlePreview;
   const restoring=mode!=="push" && saved?.source===source;
@@ -1497,7 +1497,7 @@ async function show(id,mode="push",part="") {
         },"course-item"));
         list.append(row);
       }
-      if(entries.length && section && activeSource==="tpack") panel.append(list);
+      if(entries.length && section && (activeSource==="tpack" || activeSource==="multiletramentos")) panel.append(list);
       else if(entries.length) panel.append(element("h3",section?"Atividades":"Tópicos"),list);
       else note(panel,"Nenhuma atividade neste tópico.");
       await Promise.all(inlineLabels.map(async ([row,entry])=>{
@@ -2029,7 +2029,7 @@ async function createScormDocument(source,entry,asset,key) {
     let absolute;
     try { absolute=new URL(url,from); } catch { return ""; }
     if(absolute.origin!=="https://local.invalid") {
-      const audioRoots=["https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/","https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/"];
+      const audioRoots=["https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/","https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/","https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-50/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-50/"];
       if(audioRoots.some(root=>absolute.href.startsWith(root)) && absolute.pathname.endsWith(".mp3")) return absolute.href;
       return "";
     }
@@ -2064,7 +2064,7 @@ async function createScormDocument(source,entry,asset,key) {
   for(const sheet of doc.querySelectorAll("style")) sheet.textContent=await rewriteCss(sheet.textContent,base);
   const policy=doc.createElement("meta");
   policy.httpEquiv="Content-Security-Policy";
-  policy.content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline' data:; img-src data:; media-src data: https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/";
+  policy.content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline' data:; img-src data:; media-src data: https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-50/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-50/; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-50/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-50/";
   const bridge=doc.createElement("script");
   bridge.textContent=scormBridge(key);
   doc.head.prepend(policy,bridge);
@@ -2179,6 +2179,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=19"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=20"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
