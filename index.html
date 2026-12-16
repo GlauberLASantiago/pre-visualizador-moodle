@@ -1287,7 +1287,7 @@ async function safeFragment(html,files=[],area="",item="") {
           node.localName==="source") && attr!=="href";
       const legacyName=course.legacyId ? legacyFilePath(path,course.legacyId) : "";
       const related=isAnchor && /^\/course\/view\.php\?name=/.test(path) ? Object.entries(edutecCatalog).find(([,v])=>v.short===new URL(path,location.origin).searchParams.get("name")) : null;
-      const cm=isAnchor && /^\$@(SCORM|URL|PAGE)VIEWBYID\*(\d+)@\$$/.exec(path);
+      const cm=isAnchor && /^\$@(SCORM|URL|PAGE|DATA)VIEWBYID\*(\d+)@\$$/.exec(path);
       const sectionLink=isAnchor && /^\$@COURSEVIEWBYID\*\d+@\$&section=(\d+)$/.exec(path);
       const targetSection=sectionLink && course.sectors.find(s=>s.number===Number(sectionLink[1]));
       const targetActivity=cm && course.activities.get(cm[2])?.type===cm[1].toLowerCase() ? cm[2] : null;
@@ -1303,7 +1303,7 @@ async function safeFragment(html,files=[],area="",item="") {
       } else if(targetSection) {
         node.href="#";node.dataset.courseActivity="section:"+targetSection.id;
       } else if(related) {
-        const januaryBoard=activeSource==="tpack" && related[0]==="comunidade" &&
+        const januaryBoard=(activeSource==="tpack" || activeSource==="multiletramentos") && related[0]==="comunidade" &&
           new URL(path,location.origin).searchParams.get("section")==="1";
         if(edutecCatalog[activeSource]?.rotulosNaAba) {
           peerLinks.set(related[0],{title:node.textContent.trim() || related[1].title,januaryBoard});
@@ -1537,7 +1537,23 @@ async function previewActivity(panel,activity,data,files,current) {
   const {type}=activity;
   switch(type) {
     case "page":
-      await rich(panel,direct(data,"content"),direct(data,"contentformat"),files,"content");
+      {
+        const text=direct(data,"content"), format=direct(data,"contentformat");
+        if(activeSource==="multiletramentos" && text.includes("2Wdwr3aka5Y")) {
+          const tpl=document.createElement("template");
+          tpl.innerHTML=text;
+          const video=tpl.content.querySelector('iframe[src="https://www.youtube.com/embed/2Wdwr3aka5Y"]')?.parentElement;
+          if(video?.nextElementSibling) {
+            const after=document.createElement("div");
+            after.style.cssText="padding:1rem 1.25rem;border:1px solid #dee3db;line-height:1.6";
+            while(video.nextSibling) after.append(video.nextSibling);
+            await rich(panel,tpl.innerHTML,format,files,"content");
+            await rich(panel,after.outerHTML,format,files,"content");
+            break;
+          }
+        }
+        await rich(panel,text,format,files,"content");
+      }
       break;
     case "assign":
       await rich(panel,direct(data,"activity"),direct(data,"activityformat"),files,"activity");
@@ -1632,8 +1648,18 @@ async function previewActivity(panel,activity,data,files,current) {
       let firstPost=true;
       form.addEventListener("submit",e=>{e.preventDefault();result.replaceChildren();if(firstPost){previewParticipation("record_created");firstPost=false;}
         const entry=new FormData(form);result.append(element("h3",entry.get("Título")||"Publicação"),element("p",entry.get("Componente")||""),element("p",entry.get("Relato")||""));
+        if(activeSource==="multiletramentos") {
+          result.style.cssText="background:#fff;border:1px solid #d6dfca;border-top:5px solid #82963d;padding:18px;margin:20px 0;color:#27332d;overflow-wrap:anywhere";
+          result.replaceChildren(element("h3",entry.get("Título")||"Indicação"),element("p",entry.get("Autoria")||""),element("p",entry.get("Comentário")||""));
+          try {
+            const url=new URL(entry.get("Endereço"));
+            if(["https:","http:"].includes(url.protocol)) {
+              const visit=element("a","Abrir material");visit.href=url.href;visit.target="_blank";visit.rel="noopener noreferrer";const row=element("p");row.append(visit);result.append(row);
+            }
+          } catch {}
+        }
         const preview=entry.get("Imagem");if(preview instanceof File && /^image\/(png|jpeg|webp)$/.test(preview.type)){const img=element("img");img.style.maxWidth="100%";img.alt="Imagem da sua produção";const u=URL.createObjectURL(preview);img.onload=()=>URL.revokeObjectURL(u);img.src=u;result.append(img);}
-        const comment=element("textarea");comment.setAttribute("aria-label","Comentário de teste");result.append(comment,button("Comentar na prévia",()=>{if(comment.value.trim()){previewParticipation("comment_created");result.append(element("p",comment.value.trim()));comment.value="";}}));
+        const comment=element("textarea");comment.setAttribute("aria-label","Comentário de teste");if(activeSource==="multiletramentos"){comment.placeholder="Escreva um comentário de teste";comment.style.cssText="display:block;box-sizing:border-box;width:100%;padding:10px;margin:14px 0 8px;min-height:75px"}result.append(comment,button("Comentar na prévia",()=>{if(comment.value.trim()){previewParticipation("comment_created");result.append(element("p",comment.value.trim()));comment.value="";}}));
       });panel.append(form,result);break;
     }
     case "feedback": {
@@ -2179,6 +2205,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=20"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=21"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
