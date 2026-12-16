@@ -141,6 +141,9 @@
 .feedback-preview legend{font-weight:600;max-width:100%}#detail .feedback-preview fieldset label{display:flex;align-items:baseline;gap:.55rem;margin:.25rem 0}
 .feedback-preview textarea{width:100%;box-sizing:border-box}.feedback-preview .inline-choices{display:flex;flex-wrap:wrap;gap:.65rem}
 #reviewList{display:grid;gap:1.1rem}#reviewList .review-community{display:block;background:#165965;color:white;padding:.85rem 1rem;border-radius:8px;font-weight:700}#reviewList section h3{margin:0 0 .55rem}#reviewList ul{margin:0;padding:0;list-style:none;display:grid;gap:.4rem}#reviewList li a{display:block;text-align:left}
+#workspace.tpack33 #courseTabs button[aria-current=true]{background:#354E35;color:white;border-color:#354E35;border-bottom:4px solid #E76B2E}
+#workspace.tpack33 .course-block{border-left-color:#82963D}
+#workspace.tpack33 #courseMeta{overflow-wrap:anywhere}#workspace.tpack33 #detail .article-title{background:#354E35}
 </style>
 <style id="edutec-ofertas">
 #reviewList .review-caption{margin:0;color:#46606d;max-width:90ch}
@@ -1023,6 +1026,7 @@ async function presentInput(input,id,source,mode) {
   clearPreviewMedia();
   course=next;
   activeSource=source;
+  $("workspace").classList.toggle("tpack33",source==="tpack");
   const catalog=Object.hasOwn(edutecCatalog,source);
   const saved=history.state?.moodlePreview;
   const restoring=mode!=="push" && saved?.source===source;
@@ -1491,7 +1495,8 @@ async function show(id,mode="push",part="") {
         },"course-item"));
         list.append(row);
       }
-      if(entries.length) panel.append(element("h3",section?"Atividades":"Tópicos"),list);
+      if(entries.length && section && activeSource==="tpack") panel.append(list);
+      else if(entries.length) panel.append(element("h3",section?"Atividades":"Tópicos"),list);
       else note(panel,"Nenhuma atividade neste tópico.");
       await Promise.all(inlineLabels.map(async ([row,entry])=>{
         const {data,files,hidden}=await readActivity(current,entry);
@@ -2022,7 +2027,7 @@ async function createScormDocument(source,entry,asset,key) {
     let absolute;
     try { absolute=new URL(url,from); } catch { return ""; }
     if(absolute.origin!=="https://local.invalid") {
-      const audioRoots=["https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/"];
+      const audioRoots=["https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/","https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/","https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/"];
       if(audioRoots.some(root=>absolute.href.startsWith(root)) && absolute.pathname.endsWith(".mp3")) return absolute.href;
       return "";
     }
@@ -2057,7 +2062,7 @@ async function createScormDocument(source,entry,asset,key) {
   for(const sheet of doc.querySelectorAll("style")) sheet.textContent=await rewriteCss(sheet.textContent,base);
   const policy=doc.createElement("meta");
   policy.httpEquiv="Content-Security-Policy";
-  policy.content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline' data:; img-src data:; media-src data: https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/";
+  policy.content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline' data:; img-src data:; media-src data: https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-04/ https://glauberlasantiago.github.io/pre-visualizador-moodle/mostruario/leitura-33/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-04/ https://raw.githubusercontent.com/GlauberLASantiago/pre-visualizador-moodle/main/mostruario/leitura-33/";
   const bridge=doc.createElement("script");
   bridge.textContent=scormBridge(key);
   doc.head.prepend(policy,bridge);
@@ -2172,6 +2177,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=17"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=18"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=11"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>

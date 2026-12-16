@@ -1,4 +1,5 @@
 const edutecCatalog = {
+  "tpack": {"title": "Formação de Professores e o TPACK", "file": "33_Formacao_de_Professores_e_o_TPACK_Janeiro_2027_V1.mbz", "short": "EDUTEC-33-202701", "edicao": "33-v1", "numero": 33, "oferta": "2027-01", "rotulosNaAba": true},
   "ambientes-virtuais": {
     "title": "Ambientes Virtuais de Aprendizagem: uma aplicação básica no Moodle",
     "file": "04_Ambientes_Virtuais_de_Aprendizagem_Orientacao_V5.mbz",
