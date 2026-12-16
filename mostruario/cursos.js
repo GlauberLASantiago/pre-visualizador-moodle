@@ -24,7 +24,7 @@ const edutecCatalog = {
     "file": "Comunidade_EduTec_2027_V1.mbz",
     "short": "EDUTEC-COMUNIDADE-2027"
   },
-  "multiletramentos": {"oferta": "2027-01", "edicao": "50-v5", "title": "Introdução aos Multiletramentos e às Competências Digitais", "file": "50_Multiletramentos_e_Competencias_Digitais_V5.mbz", "short": "EDUTEC-50-MULTILETRAMENTOS", "numero": 50, "rotulosNaAba": true},
+  "multiletramentos": {"oferta": "2027-01", "edicao": "50-v6", "title": "Introdução aos Multiletramentos e às Competências Digitais", "file": "50_Multiletramentos_e_Competencias_Digitais_V6.mbz", "short": "EDUTEC-50-MULTILETRAMENTOS", "numero": 50, "rotulosNaAba": true},
   "avaliacao": {
     "oferta": "2027-07",
     "edicao": "2027-01-r13",
