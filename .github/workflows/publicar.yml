@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   publicar:
+    outputs:
+      remove: ${{ steps.backups.outputs.remove }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -25,6 +27,11 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Conferir os MBZ e separar versões substituídas
+        id: backups
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/backups.py
       - name: Configurar o GitHub Pages
         uses: actions/configure-pages@v5
       - name: Preparar os arquivos estáticos
@@ -34,3 +41,37 @@ jobs:
       - name: Publicar o site
         id: deployment
         uses: actions/deploy-pages@v4
+
+  retirar-substituidos:
+    needs: publicar
+    if: github.ref == 'refs/heads/main' && needs.publicar.outputs.remove != '' && needs.publicar.outputs.remove != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Retirar da main somente os MBZ substituídos na publicação concluída
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REMOVER: ${{ needs.publicar.outputs.remove }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          def api(endpoint, body=None):
+              args = ['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/git/' + endpoint]
+              if body is None:
+                  return json.loads(subprocess.check_output(args))
+              return json.loads(subprocess.check_output(args + ['--input', '-'], input=json.dumps(body).encode()))
+
+          names = json.loads(os.environ['REMOVER'])
+          if not names or not all(re.fullmatch(r'[\w .()-]+\.mbz', n, re.I) for n in names):
+              raise SystemExit('Lista de backups inválida')
+          head = os.environ['GITHUB_SHA']
+          if api('ref/heads/main')['object']['sha'] != head:
+              raise SystemExit('A main mudou durante a publicação. Confira o catálogo atual.')
+          base = api('commits/' + head)['tree']['sha']
+          changes = [{'path':'mostruario/' + n, 'mode':'100644', 'type':'blob', 'sha':None} for n in names]
+          tree = api('trees', {'base_tree':base, 'tree':changes})
+          commit = api('commits', {'message':'Retira backups substituídos no mostruário', 'parents':[head], 'tree':tree['sha']})
+          subprocess.run(['gh', 'api', '--method', 'PATCH', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/git/refs/heads/main',
+                          '-f', 'sha=' + commit['sha'], '-F', 'force=false'], check=True)
+          PY
