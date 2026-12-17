@@ -1309,6 +1309,7 @@ async function showLinkedMedia(parent,references,files,current,area="",item="") 
     } else if(!file) {
       const spec=embedSpec(reference);
       if(!spec || seen.has(spec.src)) continue;
+      if(spec.kind==="video" && spec.src.includes("#t=") && seen.has(spec.src.split("#")[0]))continue;
       seen.add(spec.src);
       players.push(Promise.resolve(embeddedPlayer(spec)));
     }
@@ -1766,6 +1767,110 @@ async function previewActivity(panel,activity,data,files,current) {
       form.hidden = true;
       const items = [...data.querySelectorAll("items > item")].sort((a, b) =>
         Number(direct(a, "position")) - Number(direct(b, "position")));
+      // As quebras de página de uma pesquisa podem separar estudos de caso em vídeo.
+      if(items.some(el=>direct(el,"typ")==="pagebreak")){
+        const pages=[[]];
+        for(const item of items){
+          if(direct(item,"typ")==="pagebreak"){
+            if(pages.at(-1).length)pages.push([]);
+          }else pages.at(-1).push(item);
+        }
+        if(!pages.at(-1).length)pages.pop();
+        if(!pages.length)break;
+        const answers=new Map();
+        let currentPage=0;
+        let pageElement;
+        let renderSeq=0;
+        opener.textContent="Responder às questões";
+        const nav=element("div",null,"actions");
+        const hint=element("p");
+        hint.setAttribute("role","alert");
+        const prev=button("Página anterior",()=>render(currentPage-1));
+        const next=button("Próxima página",()=>advance());
+        const position=element("h3");
+        position.tabIndex=-1;
+        position.setAttribute("aria-live","polite");
+        nav.append(prev,next);
+        form.append(position,hint,nav);
+        panel.append(opener,form);
+        function advance(){
+          const empty=[...pageElement.querySelectorAll("fieldset[data-required]")].find(field=>!field.querySelector("input:checked"));
+          if(empty){
+            hint.textContent="Selecione pelo menos uma alternativa para continuar.";
+            empty.querySelector("input")?.focus();
+            return;
+          }
+          if(!form.reportValidity())return;
+          if(currentPage<pages.length-1){render(currentPage+1);return;}
+          pageElement.replaceChildren();
+          form.hidden=true;
+          const end=element("p","Prévia concluída. As respostas de teste não foram enviadas.");
+          end.tabIndex=-1;
+          panel.append(end);end.focus();
+        }
+        async function render(i){
+          if(i<0||i>=pages.length)return;
+          const seq=++renderSeq;
+          currentPage=i;
+          hint.textContent="";
+          position.textContent="Página "+(i+1)+" de "+pages.length;
+          prev.disabled=next.disabled=true;
+          pageElement?.remove();
+          const fields=pageElement=element("section");
+          form.insertBefore(fields,hint);
+          position.focus();position.scrollIntoView({block:"start"});
+          for(const item of pages[i]){
+            const type=direct(item,"typ"), value=direct(item,"presentation"), name=plain(direct(item,"name"));
+            const required=direct(item,"required")==="1", key="item-"+recordId(item);
+            if(type==="label"){
+              const div=element("div");fields.append(div);
+              await rich(div,value,"1",files,"item",recordId(item));
+              if(seq!==renderSeq||!fields.isConnected)return;
+            }else if(type==="multichoice"){
+              const [kind,definition=""]=value.split(">>>>>");
+              const field=element("fieldset");
+              field.append(element("legend",name+(required?" (obrigatória)":"")));
+              const opts=definition.split("<<<<<")[0].split("|").map(s=>plain(s.trim()));
+              if(kind==="d"){
+                const select=element("select");select.append(new Option("Selecione",""));
+                for(const option of opts)select.append(new Option(option,option));
+                select.required=required;select.value=answers.get(key)||"";
+                select.setAttribute("aria-label", name);
+                select.addEventListener("change",()=>answers.set(key,select.value));
+                field.append(select);
+              }else{
+                if(required)field.dataset.required="1";
+                const saved=answers.get(key)||new Set();answers.set(key,saved);
+                opts.forEach((opt,n)=>{
+                  const label=element("label"),input=element("input");
+                  input.type=kind==="c"?"checkbox":"radio";
+                  input.name=key;input.checked=saved.has(n);
+                  input.addEventListener("change",()=>{
+                    if(input.type==="radio")saved.clear();
+                    if(input.checked)saved.add(n);else saved.delete(n);
+                    hint.textContent="";
+                  });
+                  label.append(input,document.createTextNode(opt));field.append(label);
+                });
+              }
+              fields.append(field);
+            }else if(["textarea","textfield"].includes(type)){
+              const label=element("label",name+(required?" (obrigatória)":""));
+              const input=element(type==="textarea"?"textarea":"input");
+              input.value=answers.get(key)||"";
+              if(type==="textarea")input.rows=Math.min(30,Math.max(1,Number(value.split("|")[1])||4));
+              input.required=required;
+              input.addEventListener("input",()=>answers.set(key,input.value));
+              label.append(input);fields.append(label);
+            }else fields.append(element("p",name));
+          }
+          prev.disabled=i===0;next.disabled=false;
+          next.textContent=i+1===pages.length?"Concluir o teste da atividade":"Próxima página";
+        }
+        opener.addEventListener("click",()=>{opener.hidden=true;form.hidden=false;render(0);});
+        form.addEventListener("submit",e=>{e.preventDefault();if(!next.disabled)advance();});
+        break;
+      }
       let firstHeading;
       for (const item of items) {
         const type = direct(item, "typ");
@@ -2327,6 +2432,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=33"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=34"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
