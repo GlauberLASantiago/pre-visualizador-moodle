@@ -77,11 +77,11 @@ const edutecCatalog = {
     "rotulosNaAba": true
   },
   "projeto-integrador": {
-    "title": "Desenvolvimento do Projeto Integrador (Trabalho de Conclusão de Curso)",
+    "title": "Desenvolvimento do Projeto Integrador (TCC)",
     "short": "EDUTEC-20-PROJETO",
-    "file": "20_Desenvolvimento_do_Projeto_Integrador_Oferta_Continua_V3.mbz",
+    "file": "20_Desenvolvimento_do_Projeto_Integrador_Oferta_Continua_V4.mbz",
     "oferta": "continua",
-    "edicao": "20-v3",
+    "edicao": "20-v4",
     "numero": 20,
     "rotulosNaAba": true
   },

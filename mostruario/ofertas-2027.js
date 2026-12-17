@@ -129,7 +129,7 @@ const edutecSchedule = {
     },
     {
       "numero": 20,
-      "titulo": "Desenvolvimento do Projeto Integrador (Trabalho de Conclusão de Curso)",
+      "titulo": "Desenvolvimento do Projeto Integrador (TCC)",
       "ofertas": [
         "2027-01"
       ]
