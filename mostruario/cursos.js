@@ -1,23 +1,30 @@
 const edutecCatalog = {
-  "topicos-especiais": {"title": "Tópicos Especiais em Educação e Tecnologias", "file": "89_Topicos_Especiais_em_Educacao_e_Tecnologias_Oferta_Continua_V2.mbz", "short": "EDUTEC-89-TOPICOS", "edicao": "89-v2", "numero": 89, "oferta": "continua", "rotulosNaAba": true},
-  "tpack": {"title": "Formação de Professores e o TPACK", "file": "33_Formacao_de_Professores_e_o_TPACK_Janeiro_2027_V2.mbz", "short": "EDUTEC-33-202701", "edicao": "33-v2-mural", "numero": 33, "oferta": "2027-01", "rotulosNaAba": true},
+  "topicos-especiais": {
+    "title": "Tópicos Especiais em Educação e Tecnologias",
+    "file": "89_Topicos_Especiais_em_Educacao_e_Tecnologias_Oferta_Continua_V2.mbz",
+    "short": "EDUTEC-89-TOPICOS",
+    "edicao": "89-v2",
+    "numero": 89,
+    "oferta": "continua",
+    "rotulosNaAba": true
+  },
+  "tpack": {
+    "title": "Formação de Professores e o TPACK",
+    "file": "33_Formacao_de_Professores_e_o_TPACK_Janeiro_2027_V2.mbz",
+    "short": "EDUTEC-33-202701",
+    "edicao": "33-v2-mural",
+    "numero": 33,
+    "oferta": "2027-01",
+    "rotulosNaAba": true
+  },
   "ambientes-virtuais": {
     "title": "Ambientes Virtuais de Aprendizagem: uma aplicação básica no Moodle",
-    "file": "04_Ambientes_Virtuais_de_Aprendizagem_Orientacao_V5.mbz",
-    "short": "EDUTEC-04-ORIENTACAO",
-    "edicao": "04-orientacao-v5-links",
-    "rotulosNaAba": true,
+    "short": "EDUTEC-04-202701",
+    "file": "04_Ambientes_Virtuais_de_Aprendizagem_Janeiro_2027_V6.mbz",
+    "oferta": "2027-01",
+    "edicao": "04-v6",
     "numero": 4,
-    "oferta": "2027-01"
-  },
-  "lav": {
-    "title": "LaV · Laboratório de Ambientes Virtuais",
-    "file": "04_Laboratorio_de_Ambientes_Virtuais_V1.mbz",
-    "short": "EDUTEC-04-LAV",
-    "vinculadoA": "ambientes-virtuais",
-    "edicao": "04-lav-v1",
-    "rotulosNaAba": true,
-    "numero": 4
+    "rotulosNaAba": true
   },
   "comunidade": {
     "edicao": "2027-01-r3",
@@ -25,7 +32,15 @@ const edutecCatalog = {
     "file": "Comunidade_EduTec_2027_V1.mbz",
     "short": "EDUTEC-COMUNIDADE-2027"
   },
-  "multiletramentos": {"oferta": "2027-01", "edicao": "50-v6", "title": "Introdução aos Multiletramentos e às Competências Digitais", "file": "50_Multiletramentos_e_Competencias_Digitais_V6.mbz", "short": "EDUTEC-50-MULTILETRAMENTOS", "numero": 50, "rotulosNaAba": true},
+  "multiletramentos": {
+    "oferta": "2027-01",
+    "edicao": "50-v6",
+    "title": "Introdução aos Multiletramentos e às Competências Digitais",
+    "file": "50_Multiletramentos_e_Competencias_Digitais_V6.mbz",
+    "short": "EDUTEC-50-MULTILETRAMENTOS",
+    "numero": 50,
+    "rotulosNaAba": true
+  },
   "avaliacao": {
     "oferta": "2027-07",
     "edicao": "2027-01-r13",
@@ -63,10 +78,20 @@ const edutecCatalog = {
   },
   "projeto-integrador": {
     "title": "Desenvolvimento do Projeto Integrador (Trabalho de Conclusão de Curso)",
-    "short": "EDUTEC-20-202701",
-    "file": "20_projeto_integrador_Janeiro_2027_V1.mbz",
+    "short": "EDUTEC-20-PROJETO",
+    "file": "20_Desenvolvimento_do_Projeto_Integrador_Oferta_Continua_V2.mbz",
+    "oferta": "continua",
+    "edicao": "20-v2",
+    "numero": 20,
+    "rotulosNaAba": true
+  },
+  "design-instrucional": {
+    "title": "Introdução ao Design Instrucional",
+    "short": "EDUTEC-48-202701",
+    "file": "48_Introducao_ao_Design_Instrucional_Janeiro_2027_V1.mbz",
     "oferta": "2027-01",
-    "edicao": "20-r1",
-    "numero": 20
+    "edicao": "48-v1",
+    "numero": 48,
+    "rotulosNaAba": true
   }
 };
