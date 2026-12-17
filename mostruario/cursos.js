@@ -80,9 +80,9 @@ const edutecCatalog = {
   "projeto-integrador": {
     "title": "Desenvolvimento do Projeto Integrador (TCC)",
     "short": "EDUTEC-20-PROJETO",
-    "file": "20_Desenvolvimento_do_Projeto_Integrador_Oferta_Continua_V4.mbz",
+    "file": "20_Desenvolvimento_do_Projeto_Integrador_Oferta_Continua_V6.mbz",
     "oferta": "continua",
-    "edicao": "20-v4",
+    "edicao": "20-v6",
     "numero": 20,
     "rotulosNaAba": true
   },

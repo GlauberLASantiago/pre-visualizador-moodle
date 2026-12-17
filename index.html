@@ -1352,7 +1352,7 @@ async function safeFragment(html,files=[],area="",item="") {
           node.localName==="source") && attr!=="href";
       const legacyName=course.legacyId ? legacyFilePath(path,course.legacyId) : "";
       const related=isAnchor && /^\/course\/view\.php\?name=/.test(path) ? Object.entries(edutecCatalog).find(([,v])=>v.short===new URL(path,location.origin).searchParams.get("name")) : null;
-      const cm=isAnchor && /^\$@(SCORM|URL|PAGE|DATA|FORUM)VIEWBYID\*(\d+)@\$$/.exec(path);
+      const cm=isAnchor && /^\$@(SCORM|URL|PAGE|DATA|FORUM|ASSIGN)VIEWBYID\*(\d+)@\$$/.exec(path);
       const sectionLink=isAnchor && /^\$@COURSEVIEWBYID\*\d+@\$&section=(\d+)$/.exec(path);
       const targetSection=sectionLink && course.sectors.find(s=>s.number===Number(sectionLink[1]));
       const targetActivity=cm && course.activities.get(cm[2])?.type===cm[1].toLowerCase() ? cm[2] : null;
@@ -2290,6 +2290,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=30"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=31"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
