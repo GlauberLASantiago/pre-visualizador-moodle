@@ -89,9 +89,9 @@ const edutecCatalog = {
   "design-instrucional": {
     "title": "Introdução ao Design Instrucional",
     "short": "EDUTEC-48-202701",
-    "file": "48_Introducao_ao_Design_Instrucional_Janeiro_2027_V2.mbz",
+    "file": "48_Introducao_ao_Design_Instrucional_Janeiro_2027_V3.mbz",
     "oferta": "2027-01",
-    "edicao": "48-v2",
+    "edicao": "48-v3",
     "numero": 48,
     "rotulosNaAba": true
   }

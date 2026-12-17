@@ -962,6 +962,14 @@ async function readCourse(archive,name) {
   if(!contents?.querySelector("sections")) throw Error("Este arquivo não contém o índice de um curso Moodle.");
   const activities=new Map([...contents.querySelectorAll("activities > activity")].map(activityInfo)
     .filter(Boolean).map(item=>[item.id,item]));
+  // Não oferecer o atalho docente no índice ou na busca pública do componente 48.
+  if(direct(info?.documentElement,"shortname")==="EDUTEC-48-202701"){
+    for(const [id,item] of activities){
+      if(item.type!=="url")continue;
+      const module=await archive.xml(item.dir+"/module.xml");
+      if(module && direct(module.documentElement,"visible")==="0")activities.delete(id);
+    }
+  }
   const sectors=await Promise.all([...contents.querySelectorAll("sections > section")].map(async (node,index)=>{
     const id=direct(node,"sectionid");
     const dir=safePath(direct(node,"directory"));
@@ -1443,7 +1451,7 @@ async function rich(parent,markup,format="1",files=[],area="",item="") {
   }
   await showLinkedMedia(parent,linked,files,current,area,item);
 }
-window.addEventListener("message",event=>{
+function onPreviewMessage(event){
   const data=event.data;
   if(!data || data.viewer!=="moodle-preview") return;
   const frame=frameSources.get(event.source);
@@ -1465,7 +1473,8 @@ window.addEventListener("message",event=>{
     activePlayer.feedback.textContent=score!==undefined ? "Pontuação simulada: "+score+
       (activePlayer.maximum?" / "+activePlayer.maximum:"") : state ? "Estado do teste: "+state : "Teste local em andamento.";
   }
-});
+}
+window.addEventListener("message",onPreviewMessage);
 async function showFiles(panel,files) {
   if(!files.length) return;
   const archive=course.archive;
@@ -2220,9 +2229,9 @@ function configurePlayer(panel,data,files,current) {
   if(!asset) { note(panel,"O conteúdo SCORM não está incluído no backup."); return; }
   const launches=scos.map(sco=>({path:direct(sco,"launch"),title:direct(sco,"title")}));
   const initial=direct(scos.find(sco=>recordId(sco)===direct(data,"launch")),"launch");
-  mountPlayer(panel,asset,launches,Number(direct(data,"maxgrade"))>0 ? direct(data,"maxgrade") : "",initial);
+  mountPlayer(panel,asset,launches,Number(direct(data,"maxgrade"))>0 ? direct(data,"maxgrade") : "",initial,direct(data,"popup")==="1");
 }
-function mountPlayer(panel,asset,launches,maximum="",initial="") {
+function mountPlayer(panel,asset,launches,maximum="",initial="",popup=false) {
   const controls=element("div",null,"actions");
   let choice;
   if(launches.length>1) {
@@ -2238,7 +2247,19 @@ function mountPlayer(panel,asset,launches,maximum="",initial="") {
   }
   const feedback=element("p","Pontuação e progresso do teste ficam nesta página.","notice");
   const holder=element("div");
-  const open=button("Testar SCORM",async()=>{
+  let separate=null;
+  if(popup)feedback.textContent="O pacote abre em uma nova janela. A pontuação do teste aparece aqui.";
+  const open=button(popup?"Testar SCORM em nova janela":"Testar SCORM",async()=>{
+    if(separate && !separate.closed)separate.close();
+    separate=popup?window.open("about:blank","_blank","popup,width=1200,height=850,resizable=yes,scrollbars=yes"):null;
+    if(popup&&!separate){
+      feedback.textContent="O navegador bloqueou a abertura. Permita janelas para este site e tente novamente.";
+      return;
+    }
+    if(separate){
+      separate.document.title="Pré-visualização SCORM · EduTec";
+      separate.document.body.textContent="Carregando a leitura…";
+    }
     open.disabled=true;
     activePlayer=null;
     holder.replaceChildren();
@@ -2257,16 +2278,32 @@ function mountPlayer(panel,asset,launches,maximum="",initial="") {
       if(!document || !/\.html?$/i.test(entry)) throw Error("O arquivo de início deste SCORM não está disponível em HTML.");
       const key=crypto.randomUUID();
       const srcdoc=await createScormDocument(await document.text(),entry,asset,key);
-      if(!holder.isConnected) return;
+      if(!holder.isConnected || separate?.closed){
+        if(separate&&!separate.closed)separate.close();
+        feedback.textContent="A abertura foi interrompida. Tente novamente.";
+        return;
+      }
       const frame=element("iframe",null,"game");
       frame.title="Teste do pacote SCORM";
       frame.setAttribute("sandbox","allow-scripts allow-downloads");
       frame.srcdoc=srcdoc;
       activePlayer={frame,feedback,key,maximum};
-      holder.replaceChildren(frame);
-      feedback.textContent="Teste do pacote aberto nesta página.";
-      open.textContent="Reiniciar SCORM";
-    } catch(error) { feedback.textContent=error.message || "O SCORM não pôde ser aberto."; }
+      if(separate){
+        separate.addEventListener("message",onPreviewMessage);
+        separate.document.body.style.cssText="margin:0;overflow:hidden";
+        frame.style.cssText="width:100vw;height:100vh;border:0;display:block";
+        separate.document.body.replaceChildren(frame);
+        feedback.textContent="Leitura aberta em nova janela. A pontuação do teste aparece aqui.";
+        open.textContent="Reabrir SCORM em nova janela";
+      }else{
+        holder.replaceChildren(frame);
+        feedback.textContent="Teste do pacote aberto nesta página.";
+        open.textContent="Reiniciar SCORM";
+      }
+    } catch(error) {
+      if(separate&&!separate.closed)separate.close();
+      feedback.textContent=error.message || "O SCORM não pôde ser aberto.";
+    }
     finally { open.disabled=false; }
   },"primary");
   controls.append(open);
@@ -2290,6 +2327,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=32"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=33"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
