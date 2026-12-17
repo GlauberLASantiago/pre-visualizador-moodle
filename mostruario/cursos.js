@@ -27,9 +27,9 @@ const edutecCatalog = {
     "rotulosNaAba": true
   },
   "comunidade": {
-    "edicao": "comunidade-v3",
+    "edicao": "comunidade-v4",
     "title": "Comunidade EduTec",
-    "file": "Comunidade_EduTec_2027_V3.mbz",
+    "file": "Comunidade_EduTec_2027_V4.mbz",
     "short": "EDUTEC-COMUNIDADE-2027"
   },
   "multiletramentos": {
