@@ -36,6 +36,7 @@ function reviewLink(id, item) {
   return link;
 }
 function reviewGroup(month) {
+  if (month==="continua") return "Oferta contínua";
   if (!month) return "Sem data definida";
   const [year,number] = month.split("-").map(Number);
   const label = new Intl.DateTimeFormat("pt-BR",{month:"long", year:"numeric",timeZone:"UTC"}).format(Date.UTC(year,number-1,1));
@@ -72,23 +73,23 @@ reviewList.append(element("p", schedule
   ? "Calendário de ofertas de 2027. Os links abrem as prévias já disponíveis. Os componentes com a indicação ‘Prévia em preparação’ ainda não têm ambiente disponível neste mostruário."
   : "O calendário não ficou disponível neste acesso. Abaixo estão as prévias já publicadas.", "review-caption"));
 for (const item of entries) {
-  for (const month of scheduleMonths(item, entries)) {
+  for (const month of ([20,56,57,89].includes(item.numero)?["continua"]:scheduleMonths(item, entries))) {
     if (!offers.has(month)) offers.set(month, []);
     offers.get(month).push(item);
   }
 }
-for (const month of [...offers.keys()].sort()) {
+for (const month of [...offers.keys()].sort((a,b)=>a==="continua"?-1:b==="continua"?1:a.localeCompare(b))) {
   const section = element("section");
   section.dataset.month = month;
   const details = element("details", "", "review-month");
-  details.open = month === [...offers.keys()].sort()[0];
+  details.open = month==="2027-01" || month === [...offers.keys()].sort((a,b)=>a==="continua"?-1:b==="continua"?1:a.localeCompare(b))[0];
   const summary = element("summary");
   const readyCount = offers.get(month).filter(c => availablePreviews(c.numero).length).length;
   summary.append(element("h3", reviewGroup(month)), element("small", offers.get(month).length + " componentes · " + (readyCount ? readyCount + " com prévia disponível" : "Prévias em preparação")));
   details.append(summary);
   const content = element("div", "", "review-month-body");
   if (offers.get(month).some(c => c.numero === 20)) {
-    content.append(element("p", "Metodologia de Pesquisa e Produção Científica 1 e 2 acompanham a oferta de Desenvolvimento do Projeto Integrador. Cada componente mantém sua própria prévia e seu arquivo de backup.", "review-offer-note"));
+    content.append(element("p", "Estes quatro componentes ficam abertos ao longo do curso. Cada estudante pode começar e continuar no seu ritmo.", "review-offer-note"));
   }
   const list = element("ul");
   for (const item of offers.get(month).sort((a,b) => a.titulo.localeCompare(b.titulo,"pt-BR",{numeric:true,sensitivity:"base"}))) {

@@ -1,4 +1,5 @@
 const edutecCatalog = {
+  "topicos-especiais": {"title": "Tópicos Especiais em Educação e Tecnologias", "file": "89_Topicos_Especiais_em_Educacao_e_Tecnologias_Oferta_Continua_V2.mbz", "short": "EDUTEC-89-TOPICOS", "edicao": "89-v2", "numero": 89, "oferta": "continua", "rotulosNaAba": true},
   "tpack": {"title": "Formação de Professores e o TPACK", "file": "33_Formacao_de_Professores_e_o_TPACK_Janeiro_2027_V2.mbz", "short": "EDUTEC-33-202701", "edicao": "33-v2-mural", "numero": 33, "oferta": "2027-01", "rotulosNaAba": true},
   "ambientes-virtuais": {
     "title": "Ambientes Virtuais de Aprendizagem: uma aplicação básica no Moodle",
