@@ -27,9 +27,9 @@ const edutecCatalog = {
     "rotulosNaAba": true
   },
   "comunidade": {
-    "edicao": "2027-01-r3",
+    "edicao": "comunidade-v2",
     "title": "Comunidade EduTec",
-    "file": "Comunidade_EduTec_2027_V1.mbz",
+    "file": "Comunidade_EduTec_2027_V2.mbz",
     "short": "EDUTEC-COMUNIDADE-2027"
   },
   "multiletramentos": {
@@ -79,9 +79,9 @@ const edutecCatalog = {
   "projeto-integrador": {
     "title": "Desenvolvimento do Projeto Integrador (Trabalho de Conclusão de Curso)",
     "short": "EDUTEC-20-PROJETO",
-    "file": "20_Desenvolvimento_do_Projeto_Integrador_Oferta_Continua_V2.mbz",
+    "file": "20_Desenvolvimento_do_Projeto_Integrador_Oferta_Continua_V3.mbz",
     "oferta": "continua",
-    "edicao": "20-v2",
+    "edicao": "20-v3",
     "numero": 20,
     "rotulosNaAba": true
   },

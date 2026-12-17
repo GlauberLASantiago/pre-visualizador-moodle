@@ -1571,7 +1571,7 @@ async function show(id,mode="push",part="") {
       }
       if(entries.length && section && (edutecCatalog[activeSource]?.rotulosNaAba || isPesquisa(current) || activeSource==="tpack" || activeSource==="multiletramentos" || activeSource==="topicos-especiais")) panel.append(list);
       else if(entries.length) panel.append(element("h3",section?"Atividades":"Tópicos"),list);
-      else note(panel,"Nenhuma atividade neste tópico.");
+      else if(!(activeSource==="comunidade" && section?.title==="Oferta cont\u00ednua" && section.summary)) note(panel,"Nenhuma atividade neste tópico.");
       await Promise.all(inlineLabels.map(async ([row,entry])=>{
         const {data,files,hidden}=await readActivity(current,entry);
         if(!row.isConnected) return;
@@ -2290,6 +2290,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=25"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=26"></script><script src="./mostruario/ofertas-2027.js?v=1"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
