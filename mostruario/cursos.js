@@ -45,19 +45,21 @@ const edutecCatalog = {
   },
   "metodologia-1": {
     "title": "Metodologia de Pesquisa e Produção Científica 1",
-    "short": "EDUTEC-56-202701",
-    "file": "56_metodologia_1_Janeiro_2027_V1.mbz",
-    "oferta": "2027-01",
-    "edicao": "56-r1",
-    "numero": 56
+    "short": "EDUTEC-56-METODOLOGIA-1",
+    "file": "56_Metodologia_1_Oferta_Continua_V2.mbz",
+    "oferta": "continua",
+    "edicao": "56-v2",
+    "numero": 56,
+    "rotulosNaAba": true
   },
   "metodologia-2": {
     "title": "Metodologia de Pesquisa e Produção Científica 2",
-    "short": "EDUTEC-57-202701",
-    "file": "57_metodologia_2_Janeiro_2027_V1.mbz",
-    "oferta": "2027-01",
-    "edicao": "57-r1",
-    "numero": 57
+    "short": "EDUTEC-57-METODOLOGIA-2",
+    "file": "57_Metodologia_2_Oferta_Continua_V2.mbz",
+    "oferta": "continua",
+    "edicao": "57-v2",
+    "numero": 57,
+    "rotulosNaAba": true
   },
   "projeto-integrador": {
     "title": "Desenvolvimento do Projeto Integrador (Trabalho de Conclusão de Curso)",
