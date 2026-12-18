@@ -869,7 +869,17 @@ function mpGo(num) {
 function mpLock(item) {
   return /^3\.[56] ·/.test(item.title) && isPesquisa(course) && !conversas89.get(course)?.some(x=>x.mine);
 }
-function mostraForum(panel,pesquisa=false) {
+function diPosted(c) {
+  return !!conversas89.get(c)?.some(t=>t.mine || t.replies.length>0);
+}
+function diLock(item) {
+  return item.diNeedsPost && !diPosted(course);
+}
+function mostraForum(panel,pesquisa=false,di=false) {
+  if(di && !conversas89.has(course)) {
+    conversas89.set(course,[{title:"Como comparar dois finais musicais?",who:"Exemplo fictício",
+      text:"Eu pediria à professora dois trechos curtos e à equipe de áudio que deixasse os volumes iguais. Como vocês verificariam se a turma consegue explicar a diferença?",replies:[]}]);
+  }
   if(pesquisa && !conversas89.has(course)){
     const mp1=course.title.endsWith("1");
     conversas89.set(course,[{title:mp1?"A turma voltou ao texto?":"Primeiro teste do roteiro",who:"Exemplo fictício",
@@ -878,7 +888,7 @@ function mostraForum(panel,pesquisa=false) {
   if(!conversas89.has(course))conversas89.set(course,[{title:"Quando o áudio não bastou",who:"Exemplo fictício",text:"Gravei as instruções de uma oficina. Duas pessoas pediram a lista de materiais por escrito. Como consultar a lista sem interromper a montagem?",replies:[]}]);
   const threads=conversas89.get(course);
   const zone=element("div");zone.className="forum89";
-  panel.append(element("h3",pesquisa?"Simule a publicação no fórum 3.4":"Experimente o fórum da Mostra"),zone);
+  panel.append(element("h3",di?"Simule uma postagem no fórum 2.5":pesquisa?"Simule a publicação no fórum 3.4":"Experimente o fórum da Mostra"),zone);
   note(zone,"Simulação privada. Suas mensagens ficam apenas nesta prévia enquanto o curso estiver aberto. No Moodle, a turma poderá ler e responder.");
   const entries=element("div");
   const input=(text,multi=true)=>{
@@ -887,6 +897,17 @@ function mostraForum(panel,pesquisa=false) {
   };
   const refresh=()=>{
     entries.replaceChildren();
+    if(di){
+      const ready=diPosted(course);
+      const status=element("div",ready?"Postagem simulada. O questionário 2.6 está liberado.":"Abra um tópico ou responda ao exemplo para liberar o questionário 2.6.");
+      status.setAttribute("role","status");
+      status.style.cssText="margin:14px 0;padding:12px 16px;line-height:1.55;border-left:5px solid "+(ready?"#82963d;background:#f5f7f0":"#e76b2e;background:#fff5ef");
+      entries.append(status);
+      if(ready){
+        entries.append(button("Abrir o questionário 2.6",()=>mpGo("2.6")),document.createTextNode(" "),
+          button("Reiniciar simulação",()=>{threads.splice(0,threads.length-1);threads[0].replies=[];refresh()}));
+      }
+    }
     if(pesquisa){
       const ready=threads.some(x=>x.mine);
       const status=element("div");status.setAttribute("role","status");
@@ -895,9 +916,9 @@ function mostraForum(panel,pesquisa=false) {
       entries.append(status);
       if(ready)entries.append(button("Abrir o questionário 3.5",()=>mpGo("3.5")),document.createTextNode(" "),button("Abrir o projeto 3.6",()=>mpGo("3.6")));
     }
-    if(threads.length===1){
+    if(di || threads.length===1){
       const add=element("div");
-      const title=input("Assunto",false),body=input(pesquisa?"Sua proposta e uma pergunta à turma":"Seu relato e uma pergunta à turma");
+      const title=input("Assunto",false),body=input(di?"Sua proposta para a turma":pesquisa?"Sua proposta e uma pergunta à turma":"Seu relato e uma pergunta à turma");
       add.append(title,body,button("Enviar ao fórum de teste",()=>{
         if(!title.value.trim())return title.focus();if(!body.value.trim())return body.focus();
         threads.unshift({title:title.value.trim(),text:body.value.trim(),who:"Meu tópico",mine:true,replies:[]});refresh();
@@ -964,6 +985,22 @@ async function readCourse(archive,name) {
     .filter(Boolean).map(item=>[item.id,item]));
   // Não oferecer o atalho docente no índice ou na busca pública do componente 48.
   if(direct(info?.documentElement,"shortname")==="EDUTEC-48-202701"){
+    // A V5 identifica a regra no próprio MBZ. Backups sem essa condição continuam livres.
+    const forum=[...activities.values()].find(x=>x.type==="forum" && x.title.startsWith("2.5 ·"));
+    const quiz=[...activities.values()].find(x=>x.type==="quiz" && x.title.startsWith("2.6 ·"));
+    if(forum && quiz){
+      const [fm,qm,fd]=await Promise.all([archive.xml(forum.dir+"/module.xml"),archive.xml(quiz.dir+"/module.xml"),archive.xml(forum.dir+"/forum.xml")]);
+      const raw=direct(qm?.documentElement,"availability");
+      let rule;
+      try {rule=JSON.parse(raw);} catch {}
+      const cond=rule?.c?.[0];
+      if(rule?.op==="&" && rule.c?.length===1 && cond?.type==="completion" && cond.e===1 &&
+         String(cond.cm)===forum.id && direct(fm?.documentElement,"completion")==="2" &&
+         value(fd,"forum > completionposts")==="1" && value(fd,"forum > completiondiscussions")==="0" && value(fd,"forum > completionreplies")==="0"){
+        forum.diForum=true;
+        quiz.diNeedsPost=true;
+      }
+    }
     for(const [id,item] of activities){
       if(item.type!=="url")continue;
       const module=await archive.xml(item.dir+"/module.xml");
@@ -1005,7 +1042,7 @@ async function readCourse(archive,name) {
     if(!records.has(context)) records.set(context,[]);
     records.get(context).push(row);
   }
-  return {archive,name,sectors,activities,records,blocks:await courseBlocks(archive),context:recordId(courseNode) && courseNode.getAttribute("contextid"),
+  return {archive,name,sectors,activities,records,diForum:[...activities.values()].some(x=>x.diForum),blocks:await courseBlocks(archive),context:recordId(courseNode) && courseNode.getAttribute("contextid"),
     title:direct(courseNode,"fullname") || value(backup,"information > original_course_fullname") || name,
     summary:direct(courseNode,"summary"),format:direct(courseNode,"summaryformat"),bank:null};
 }
@@ -1555,7 +1592,7 @@ async function show(id,mode="push",part="") {
       const inlineLabels=[];
       for(const entry of entries) {
         const row=element("li");
-        if(section && entry.type==="label" && (edutecCatalog[activeSource]?.rotulosNaAba || isPesquisa(current))) {
+        if(section && entry.type==="label" && (edutecCatalog[activeSource]?.rotulosNaAba || current.diForum || isPesquisa(current))) {
           row.classList.add("inline-label");
           list.append(row);
           inlineLabels.push([row,entry]);
@@ -1570,16 +1607,16 @@ async function show(id,mode="push",part="") {
           }
           window.scrollTo({top:0,behavior:"instant"});
         },"course-item"));
-        if(section && mpLock(entry)){
+        if(section && (mpLock(entry) || diLock(entry))){
           row.classList.add("mp-locked");
           row.style.display="block";
-          const msg=element("p","Acesso restrito até você criar um tópico no fórum 3.4.");
+          const msg=element("p",diLock(entry)?"Acesso restrito até você publicar uma mensagem no fórum 2.5.":"Acesso restrito até você criar um tópico no fórum 3.4.");
           msg.style.cssText="color:#933a13;font-size:15px;margin:0 12px 12px 40px";
           row.append(msg);
         }
         list.append(row);
       }
-      if(entries.length && section && (edutecCatalog[activeSource]?.rotulosNaAba || isPesquisa(current) || activeSource==="tpack" || activeSource==="multiletramentos" || activeSource==="topicos-especiais")) panel.append(list);
+      if(entries.length && section && (edutecCatalog[activeSource]?.rotulosNaAba || current.diForum || isPesquisa(current) || activeSource==="tpack" || activeSource==="multiletramentos" || activeSource==="topicos-especiais")) panel.append(list);
       else if(entries.length) panel.append(element("h3",section?"Atividades":"Tópicos"),list);
       else if(!(activeSource==="comunidade" && section?.title==="Oferta cont\u00ednua" && section.summary)) note(panel,"Nenhuma atividade neste tópico.");
       await Promise.all(inlineLabels.map(async ([row,entry])=>{
@@ -1594,6 +1631,10 @@ async function show(id,mode="push",part="") {
       const activity=current.activities.get(id);
       if(!activity) return;
       const panel=makePanel(activity.title,typeName(activity.type));
+      if(diLock(activity)) {
+        panel.append(element("h3","Acesso restrito"),element("p","Para liberar o questionário 2.6, abra um tópico ou responda a um colega no fórum 2.5. A leitura das mensagens não libera o acesso."),button("Ir ao fórum 2.5",()=>mpGo("2.5")));
+        return;
+      }
       if(mpLock(activity)) {
         panel.append(element("h3","Acesso restrito"),element("p","Abra um novo tópico no fórum 3.4 para liberar o questionário 3.5 e a atividade 3.6. O fórum não vale nota. Ler ou responder a um colega não libera o acesso."),button("Ir ao fórum 3.4",()=>mpGo("3.4")));
         return;
@@ -1708,6 +1749,7 @@ async function previewActivity(panel,activity,data,files,current) {
       break;
     }
     case "forum": {
+      if(activity.diForum){mostraForum(panel,false,true);break;}
       if(isPesquisa(current) && direct(data,"type")==="eachuser"){mostraForum(panel,true);break;}
       if(activeSource==="topicos-especiais" && direct(data,"type")==="eachuser"){mostraForum(panel);break;}
       const discussions=[...data.querySelectorAll("discussions > discussion")];
@@ -2432,6 +2474,6 @@ drop.addEventListener("drop",event=>{
   openSelection(event.dataTransfer.files,false);
 });
 </script>
-<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=34"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
+<script src="./assets/blocos.js"></script><script src="./mostruario/cursos.js?v=35"></script><script src="./mostruario/ofertas-2027.js?v=2"></script><script src="./assets/navegacao.js?v=2"></script><script src="./mostruario/catalogo.js?v=12"></script><script src="./assets/exportador.js?v=download"></script>
 </body>
 </html>
